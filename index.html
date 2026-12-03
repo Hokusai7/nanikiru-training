@@ -142,7 +142,7 @@
   </div>
   <main id="game">
     <div class="progress"><i id="bar"></i></div>
-    <div class="action-row"><div class="timer-stats"><button class="timer-btn" id="timerBtn">00:00</button><div class="problem-stats"><span id="counter">問題1</span><span class="correct-count">○<span id="correctCount">0</span></span><span class="wrong-count">×<span id="wrongCount">0</span></span></div></div><div class="prompt"><strong>あなたなら何を切る？</strong><div class="rank-inline"><label for="statsRank">段位（任意）</label><select id="statsRank"><option value="unreported">段位を選択</option><optgroup label="雀魂"><option value="雀魂・初心">初心</option><option value="雀魂・雀士">雀士</option><option value="雀魂・雀傑">雀傑</option><option value="雀魂・雀豪">雀豪</option><option value="雀魂・雀聖">雀聖</option><option value="雀魂・魂天">魂天</option></optgroup><optgroup label="天鳳"><option value="天鳳・級位">級位</option><option value="天鳳・初段">初段</option><option value="天鳳・二段">二段</option><option value="天鳳・三段">三段</option><option value="天鳳・四段">四段</option><option value="天鳳・五段">五段</option><option value="天鳳・六段">六段</option><option value="天鳳・七段">七段</option><option value="天鳳・八段">八段</option><option value="天鳳・九段">九段</option><option value="天鳳・十段">十段</option><option value="天鳳・天鳳位">天鳳位</option></optgroup><optgroup label="その他"><option value="その他">その他</option></optgroup></select></div></div><div class="action-buttons"><button class="top-restart-btn" id="topRestartBtn">最初から</button><button class="end-btn" id="endBtn">ここで終了</button></div></div>
+    <div class="action-row"><div class="timer-stats"><button class="timer-btn" id="timerBtn">00:00</button><div class="problem-stats"><span id="counter">問題1</span><span class="correct-count">○<span id="correctCount">0</span></span><span class="wrong-count">×<span id="wrongCount">0</span></span></div></div><div class="prompt"><strong>あなたなら何を切る？</strong><div class="rank-inline"><label for="statsRank">雀魂段位（任意）</label><select id="statsRank"><option value="unreported">段位を選択</option><optgroup label="雀魂"><option value="雀魂・初心">初心</option><option value="雀魂・雀士">雀士</option><option value="雀魂・雀傑">雀傑</option><option value="雀魂・雀豪">雀豪</option><option value="雀魂・雀聖">雀聖</option><option value="雀魂・魂天">魂天</option></optgroup></select></div></div><div class="action-buttons"><button class="top-restart-btn" id="topRestartBtn">最初から</button><button class="end-btn" id="endBtn">ここで終了</button></div></div>
     
     <div class="rank-panel"><small>段位・選択牌・正誤を匿名の統計として集計します。各問題の初回回答と、1日1回の回答を記録します（日本時間）。<label><input type="checkbox" id="statsOptOut"> 回答統計に参加しない</label></small></div>
     <div id="context" class="context"></div><div class="hand" id="hand" aria-label="手牌"></div>
@@ -235,7 +235,7 @@ function recordAnswerStats(q,choice,ok){
 
 
 const RANK_PUBLIC_URL='https://script.google.com/macros/s/AKfycbzzSVRpky_GipED_iauoM3Z24HVmHpK9tuU8Flv8EtjMIBq0PDkqDwpisssNRyaDxKq/exec';
-const RANK_ORDER=['雀魂・初心','雀魂・雀士','雀魂・雀傑','雀魂・雀豪','雀魂・雀聖','雀魂・魂天','天鳳・級位','天鳳・初段','天鳳・二段','天鳳・三段','天鳳・四段','天鳳・五段','天鳳・六段','天鳳・七段','天鳳・八段','天鳳・九段','天鳳・十段','天鳳・天鳳位','その他'];
+const RANK_ORDER=['雀魂・初心','雀魂・雀士','雀魂・雀傑','雀魂・雀豪','雀魂・雀聖','雀魂・魂天'];
 let rankSnapshot=null,rankRequest=null,rankRequestTime=0,rankVisibleQuestion=null;
 function resetRankResults(){rankVisibleQuestion=null;const el=$('rankResults');if(el){el.hidden=true;el.replaceChildren()}}
 function loadRankSnapshot(){
@@ -260,7 +260,7 @@ function renderRankResults(q){
    const rows=data?.questions?.['q_'+String(q.id)]||{};
    const valid=RANK_ORDER.filter(r=>Array.isArray(rows[r])&&Number.isSafeInteger(rows[r][0])&&rows[r][0]>=10&&Number.isSafeInteger(rows[r][1])&&rows[r][1]>=0&&rows[r][1]<=rows[r][0]);
    if(!valid.length){msg.textContent=data?'初回回答が10件以上の段位から表示します（現在集計中）。':'段位別データは現在取得できません。';el.append(msg);return}
-   const groups=[['雀魂',valid.filter(r=>r.startsWith('雀魂・'))],['天鳳',valid.filter(r=>r.startsWith('天鳳・'))],['その他',valid.filter(r=>r==='その他')]];
+   const groups=[['雀魂',valid]];
    for(const [name,ranks] of groups){if(!ranks.length)continue;const details=document.createElement('details');details.open=true;const summary=document.createElement('summary');summary.textContent=name;details.append(summary);const table=document.createElement('table');const head=document.createElement('tr');for(const text of ['段位','初回','累計']){const th=document.createElement('th');th.textContent=text;th.scope='col';head.append(th)}const thead=document.createElement('thead');thead.append(head);table.append(thead);const body=document.createElement('tbody');
      for(const r of ranks){const [n,c,d,k]=rows[r];const tr=document.createElement('tr');const label=document.createElement('td');label.textContent=r.split('・').pop();tr.append(label);for(const [total,correct] of [[n,c],[d,k]]){const td=document.createElement('td');if(Number.isSafeInteger(total)&&total>=10&&Number.isSafeInteger(correct)&&correct>=0&&correct<=total){td.textContent=(100*correct/total).toFixed(1)+'% ';const small=document.createElement('small');small.textContent='('+total.toLocaleString('ja-JP')+'件)';td.append(small)}else td.textContent='—';tr.append(td)}body.append(tr)}table.append(body);details.append(table);el.append(details)}
    const note=document.createElement('p');note.className='rank-note';note.textContent='初回・累計ともに10件以上の集計値を表示。累計は1日1回の回答（初回を含む）。自己申告段位・端末単位の集計です。';el.append(note);
