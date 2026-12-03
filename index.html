@@ -232,15 +232,20 @@ start();
   const url = "https://script.google.com/macros/s/AKfycbzzSVRpky_GipED_iauoM3Z24HVmHpK9tuU8Flv8EtjMIBq0PDkqDwpisssNRyaDxKq/exec";
   const box = document.getElementById('publicAccessCounter');
   const value = document.getElementById('publicAccessValue');
-  async function refresh(){
-    try {
-      const res = await fetch(url,{credentials:'omit',redirect:'follow'});
-      if(!res.ok) return;
-      const data = await res.json();
-      if(!Number.isSafeInteger(data.totalViews)||data.totalViews<0) return;
-      value.textContent = data.totalViews.toLocaleString('ja-JP');
-      box.hidden = false;
-    } catch(e) { /* 計測値が取得できなくてもゲームは通常どおり動作 */ }
+  let pending;
+  window.receiveAccessCount = function(data){
+    if(data && Number.isSafeInteger(data.totalViews) && data.totalViews>=0){
+      value.textContent=data.totalViews.toLocaleString('ja-JP');
+      box.hidden=false;
+    }
+  };
+  function refresh(){
+    if(pending) pending.remove();
+    const script=document.createElement('script');
+    pending=script;
+    script.src=url+'?callback=receiveAccessCount&_='+Date.now();
+    script.onload=script.onerror=()=>{script.remove();if(pending===script)pending=null;};
+    document.head.appendChild(script);
   }
   refresh();
   setInterval(refresh,3600000);
