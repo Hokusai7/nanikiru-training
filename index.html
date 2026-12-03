@@ -144,7 +144,7 @@
     <div class="progress"><i id="bar"></i></div>
     <div class="action-row"><div class="timer-stats"><button class="timer-btn" id="timerBtn">00:00</button><div class="problem-stats"><span id="counter">問題1</span><span class="correct-count">○<span id="correctCount">0</span></span><span class="wrong-count">×<span id="wrongCount">0</span></span></div></div><div class="prompt"><strong>あなたなら何を切る？</strong><div class="rank-inline"><label for="statsRank">雀魂段位（任意）</label><select id="statsRank"><option value="unreported">段位を選択</option><optgroup label="雀魂"><option value="雀魂・初心">初心</option><option value="雀魂・雀士">雀士</option><option value="雀魂・雀傑">雀傑</option><option value="雀魂・雀豪">雀豪</option><option value="雀魂・雀聖">雀聖</option><option value="雀魂・魂天">魂天</option></optgroup></select></div></div><div class="action-buttons"><button class="top-restart-btn" id="topRestartBtn">最初から</button><button class="end-btn" id="endBtn">ここで終了</button></div></div>
     
-    <div class="rank-panel"><small>段位・選択牌・正誤を匿名の統計として集計します。各問題の初回回答と、1日1回の回答を記録します（日本時間）。<label><input type="checkbox" id="statsOptOut"> 回答統計に参加しない</label></small></div>
+    <div class="rank-panel"><small>段位・選択牌・正誤をブラウザ識別IDとともに統計用に記録します。各問題の初回回答と、1日1回の回答を記録します（日本時間）。<label><input type="checkbox" id="statsOptOut"> 回答統計に参加しない</label></small></div>
     <div id="context" class="context"></div><div class="hand" id="hand" aria-label="手牌"></div>
     <section class="result" id="result" aria-live="polite"><h2 id="resultTitle"></h2><p class="answer" id="answer"></p><p id="reason"></p><div id="rankResults" class="rank-results" hidden></div><button class="next" id="next">次の問題へ</button></section>
     <p class="image-credit">牌画像：<a href="https://bangbang.info/download.html" target="_blank" rel="noopener noreferrer">バンバン 麻雀牌フリー素材</a></p>
@@ -199,7 +199,7 @@ function show(){resetRankResults();if(i>=order.length)return finish();locked=fal
 
 // First-ever and first daily answer, per question number, in JST.
 const STATS_VERSION='test_1';
-const ANSWER_STATS_KEY='nanikiru-answer-stats-v1:'+STATS_VERSION;
+const ANSWER_STATS_KEY='nanikiru-sheet-answer-v1:'+STATS_VERSION;
 let statsRank,statsOptOut;
 let savedStatsRank='unreported',savedStatsOptOut=false;
 try{savedStatsRank=localStorage.getItem('nanikiru-stats-rank')||'unreported';savedStatsOptOut=localStorage.getItem('nanikiru-stats-optout')==='1'}catch(e){}
@@ -214,56 +214,56 @@ function initAnswerStats(){
   statsOptOut.onchange=()=>{savedStatsOptOut=statsOptOut.checked;try{localStorage.setItem('nanikiru-stats-optout',savedStatsOptOut?'1':'0')}catch(e){}};
 }
 function jstAnswerDay(now=Date.now()){return new Date(now+9*3600000).toISOString().slice(0,10)}
+let sheetWrites=new Map();
 function recordAnswerStats(q,choice,ok){
-  if(location.protocol!=='https:'||location.hostname!=='hokusai7.github.io'||!location.pathname.startsWith('/nanikiru-training/'))return;
-  try{
-    const day=jstAnswerDay(), key='q_'+String(q.id);
-    const stored=JSON.parse(localStorage.getItem(ANSWER_STATS_KEY)||'{}');
-    const prior=stored[key]||{};
-    if(prior.day===day)return;
-    const first=!prior.seen;
-    // Keep first-answer history even if the visitor opted out, to avoid counting a later practice answer as first.
-    stored[key]={seen:true,day};
-    localStorage.setItem(ANSWER_STATS_KEY,JSON.stringify(stored));
-    if(statsOptOut.checked||typeof gtag!=='function')return;
-    const rank=statsRank.value==='unreported'?'未回答':statsRank.value;
-    const params={mahjong_rank:rank,question_id:key,selected_tile:choice,answer_result:ok?'correct':'incorrect',stats_version:STATS_VERSION};
-    gtag('event','nanikiru_daily_answer',params);
-    if(first)gtag('event','nanikiru_first_answer',params);
-  }catch(e){/* Storage or analytics failure must never interrupt the game. */}
+ if(location.protocol!=='https:'||location.hostname!=='hokusai7.github.io'||!location.pathname.startsWith('/nanikiru-training/'))return;
+ try{
+  const day=jstAnswerDay(),key='q_'+String(q.id),stored=JSON.parse(localStorage.getItem(ANSWER_STATS_KEY)||'{}'),prior=stored[key]||{};
+  if(prior.day===day||sheetWrites.has(key+'|'+day))return;
+  if(statsOptOut.checked){stored[key]={seen:true,day};localStorage.setItem(ANSWER_STATS_KEY,JSON.stringify(stored));return;}
+  let id=localStorage.getItem('nanikiru-sheet-id');if(!id){id=crypto.randomUUID();localStorage.setItem('nanikiru-sheet-id',id);}
+  const rank=statsRank.value==='unreported'?'未回答':statsRank.value;
+  const payload={version:STATS_VERSION,q:key,id,rank,choice,ok:ok?'1':'0',first:prior.seen?'0':'1',day};
+  const send=()=>fetch(RANK_PUBLIC_URL,{method:'POST',mode:'no-cors',credentials:'omit',body:new URLSearchParams(payload)});
+  // A repeated request is safe: the server deduplicates by browser, question and JST day.
+  const promise=send().catch(()=>send()).then(()=>true).catch(()=>false);
+  // The opaque response cannot confirm saving; only opt-out history is stored locally. Server handles duplicate submissions.
+  sheetWrites.set(key+'|'+day,promise);
+  if(typeof gtag==='function'){const params={mahjong_rank:rank,question_id:key,selected_tile:choice,answer_result:ok?'correct':'incorrect',stats_version:STATS_VERSION};gtag('event','nanikiru_daily_answer',params);if(!prior.seen)gtag('event','nanikiru_first_answer',params);}
+ }catch(e){}
 }
+
 
 
 const RANK_PUBLIC_URL='https://script.google.com/macros/s/AKfycbzzSVRpky_GipED_iauoM3Z24HVmHpK9tuU8Flv8EtjMIBq0PDkqDwpisssNRyaDxKq/exec';
 const RANK_ORDER=['雀魂・初心','雀魂・雀士','雀魂・雀傑','雀魂・雀豪','雀魂・雀聖','雀魂・魂天'];
 let rankSnapshot=null,rankRequest=null,rankRequestTime=0,rankVisibleQuestion=null;
 function resetRankResults(){rankVisibleQuestion=null;const el=$('rankResults');if(el){el.hidden=true;el.replaceChildren()}}
-function loadRankSnapshot(){
- if(rankRequest)return rankRequest;
- if(rankSnapshot&&Date.now()-rankRequestTime<3600000)return Promise.resolve(rankSnapshot);
- rankRequest=new Promise(resolve=>{
-   const script=document.createElement('script');let done=false,timer;
-   function finish(data){if(done)return;done=true;clearTimeout(timer);script.remove();delete window.receiveRankStats;resolve(data)}
-   window.receiveRankStats=data=>finish(data&&data.version===STATS_VERSION&&data.ready===true&&data.questions&&typeof data.questions==='object'?data:null);
-   script.src=RANK_PUBLIC_URL+'?callback=receiveRankStats&version='+encodeURIComponent(STATS_VERSION)+'&_='+Date.now();
-   script.onerror=()=>finish(null);script.onload=()=>{if(!done)finish(null)};timer=setTimeout(()=>finish(null),12000);document.head.appendChild(script);
- }).then(data=>{rankRequest=null;if(data){rankSnapshot=data;rankRequestTime=Date.now()}return data||rankSnapshot});
- return rankRequest;
+function loadRankSnapshot(q){
+ const key='q_'+String(q.id);
+ return Promise.resolve(sheetWrites.get(key+'|'+jstAnswerDay())).then(()=>new Promise(resolve=>{
+  const script=document.createElement('script');let done=false,timer;
+  const cb='receiveRankStats_'+Math.random().toString(36).slice(2);
+  function finish(data){if(done)return;done=true;clearTimeout(timer);script.remove();delete window[cb];resolve(data)}
+  window[cb]=data=>finish(data&&data.version===STATS_VERSION&&data.ready===true&&data.questions?data:null);
+  script.src=RANK_PUBLIC_URL+'?callback='+cb+'&version='+encodeURIComponent(STATS_VERSION)+'&q='+encodeURIComponent(key)+'&_='+Date.now();
+  script.onerror=()=>finish(null);script.onload=()=>{if(!done)finish(null)};timer=setTimeout(()=>finish(null),15000);document.head.appendChild(script);
+ }));
 }
 function renderRankResults(q){
  const el=$('rankResults');if(!el)return;rankVisibleQuestion=q;el.hidden=false;el.replaceChildren();
  const heading=document.createElement('h3');heading.textContent='この問題の段位別正答率';el.append(heading);
  const msg=document.createElement('p');msg.textContent='集計データを取得中…';el.append(msg);
- loadRankSnapshot().then(data=>{
+ loadRankSnapshot(q).then(data=>{
    if(rankVisibleQuestion!==q||$('rankResults')!==el||!locked)return;
    msg.remove();
    const rows=data?.questions?.['q_'+String(q.id)]||{};
-   const valid=RANK_ORDER.filter(r=>Array.isArray(rows[r])&&Number.isSafeInteger(rows[r][0])&&rows[r][0]>=1&&Number.isSafeInteger(rows[r][1])&&rows[r][1]>=0&&rows[r][1]<=rows[r][0]);
-   if(!valid.length){msg.textContent=data?'初回回答が1件以上の段位から表示します（現在集計中）。':'段位別データは現在取得できません。';el.append(msg);return}
+   const valid=RANK_ORDER.filter(r=>Array.isArray(rows[r])&&Number.isSafeInteger(rows[r][0])&&rows[r][0]>=0&&Number.isSafeInteger(rows[r][1])&&rows[r][1]>=0&&rows[r][1]<=rows[r][0]);
+   if(!valid.length){msg.textContent=data?'回答データはまだありません。':'段位別データは現在取得できません。';el.append(msg);return}
    const groups=[['雀魂',valid]];
    for(const [name,ranks] of groups){if(!ranks.length)continue;const details=document.createElement('details');details.open=true;const summary=document.createElement('summary');summary.textContent=name;details.append(summary);const table=document.createElement('table');const head=document.createElement('tr');for(const text of ['段位','初回','累計']){const th=document.createElement('th');th.textContent=text;th.scope='col';head.append(th)}const thead=document.createElement('thead');thead.append(head);table.append(thead);const body=document.createElement('tbody');
      for(const r of ranks){const [n,c,d,k]=rows[r];const tr=document.createElement('tr');const label=document.createElement('td');label.textContent=r.split('・').pop();tr.append(label);for(const [total,correct] of [[n,c],[d,k]]){const td=document.createElement('td');if(Number.isSafeInteger(total)&&total>=1&&Number.isSafeInteger(correct)&&correct>=0&&correct<=total){td.textContent=(100*correct/total).toFixed(1)+'% ';const small=document.createElement('small');small.textContent='('+total.toLocaleString('ja-JP')+'件)';td.append(small)}else td.textContent='—';tr.append(td)}body.append(tr)}table.append(body);details.append(table);el.append(details)}
-   const note=document.createElement('p');note.className='rank-note';note.textContent='初回・累計ともに1件以上の集計値を表示。累計は1日1回の回答（初回を含む）。自己申告段位・端末単位の集計です。';el.append(note);
+   const note=document.createElement('p');note.className='rank-note';note.textContent='初回・累計ともに1件以上の集計値を表示。累計は1日1回の回答（初回を含む）。自己申告段位・ブラウザ単位の集計です。';el.append(note);
  });
 }
 
