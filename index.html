@@ -152,7 +152,7 @@
   <dialog id="reviewDialog">
     <div class="review-head"><button class="review-nav" id="reviewPrev" aria-label="前の問題">◀</button><div><h2 id="reviewTitle">問題の解説</h2></div><button class="review-nav" id="reviewNext" aria-label="次の問題">▶</button></div>
     <div class="review-hand" id="reviewHand" aria-label="解説する問題の手牌"></div>
-    <div class="context" id="reviewContext"></div><p class="dialog-answer" id="reviewAnswer"></p><p id="reviewReason"></p><button class="close-dialog" id="closeReview">閉じる</button>
+    <div class="context" id="reviewContext"></div><p class="dialog-answer" id="reviewAnswer"></p><p id="reviewReason"></p><div id="reviewRankResults" class="rank-results" hidden></div><button class="close-dialog" id="closeReview">閉じる</button>
   </dialog>
   <dialog id="summaryDialog"><h2 class="summary-title">ここまでの結果</h2><p class="summary-stats" id="summaryStats"></p><div class="summary-list" id="summaryList"></div><div class="summary-actions"><button class="retry-wrong-btn" id="retryWrongBtn" hidden>間違えた問題をやり直す</button><button class="start-over-btn" id="startOverBtn">最初から始める</button><button class="resume-btn" id="resumeBtn">続きから始める</button></div></dialog>
 </div>
@@ -250,12 +250,14 @@ function loadRankSnapshot(q){
   script.onerror=()=>finish(null);script.onload=()=>{if(!done)finish(null)};timer=setTimeout(()=>finish(null),15000);document.head.appendChild(script);
  }));
 }
-function renderRankResults(q){
- const el=$('rankResults');if(!el)return;rankVisibleQuestion=q;el.hidden=false;el.replaceChildren();
+const rankRenderTokens=new WeakMap();
+function renderRankResults(q,target='rankResults'){
+ const el=$(target);if(!el)return;const token={};rankRenderTokens.set(el,token);if(target==='rankResults')rankVisibleQuestion=q;el.hidden=false;el.replaceChildren();
  const heading=document.createElement('h3');heading.textContent='この問題の段位別正答率';el.append(heading);
  const msg=document.createElement('p');msg.textContent='集計データを取得中…';el.append(msg);
  loadRankSnapshot(q).then(data=>{
-   if(rankVisibleQuestion!==q||$('rankResults')!==el||!locked)return;
+   if(rankRenderTokens.get(el)!==token||$(target)!==el)return;
+   if(target==='rankResults'&&(rankVisibleQuestion!==q||!locked))return;
    msg.remove();
    const rows=data?.questions?.['q_'+String(q.id)]||{};
    const valid=RANK_ORDER.filter(r=>Array.isArray(rows[r])&&Number.isSafeInteger(rows[r][0])&&rows[r][0]>=0&&Number.isSafeInteger(rows[r][1])&&rows[r][1]>=0&&rows[r][1]<=rows[r][0]);
@@ -279,7 +281,7 @@ function pick(c,b){
  $('result').className='result show '+(ok?'ok':'ng');$('resultTitle').textContent=ok?'○ 正解！':'× 不正解';$('answer').textContent='正解：打'+a.map(nm).join('・');$('reason').textContent=q.judge.reason;$('next').textContent=i+1===order.length?'結果を見る':'次の問題へ';$('next').onclick=()=>{i++;show()};$('bar').style.width=(i+1)/order.length*100+'%';stats();updateStreakTheme();if(ok&&$('autoNextCorrect').checked){i++;show()}else{renderRankResults(q)}
 }
 function stats(){$('score').textContent=score;$('streak').textContent=streak?streak+'連続正解':'';$('streak').setAttribute('aria-label',`連続正解${streak}`);if($('correctCount'))$('correctCount').textContent=score;if($('wrongCount'))$('wrongCount').textContent=mistakes}
-function renderReview(){const x=reviewHistory[reviewIndex];if(!x)return;$('reviewTitle').textContent=`問題 ${x.number} の解説`;showContext($('reviewContext'),x.q);$('reviewAnswer').textContent=x.answer;$('reviewReason').textContent=x.reason;$('reviewHand').innerHTML='';x.hand.split(' ').forEach(c=>{const t=document.createElement('span');t.className='review-tile';setTileFace(t,c);t.title=nm(c);if(c===x.q.hand[x.q.answer])t.classList.add('correct');else if(x.wrongChoices.includes(c))t.classList.add('wrong');$('reviewHand').appendChild(t)})}
+function renderReview(){const x=reviewHistory[reviewIndex];if(!x)return;$('reviewTitle').textContent=`問題 ${x.number} の解説`;showContext($('reviewContext'),x.q);$('reviewAnswer').textContent=x.answer;$('reviewReason').textContent=x.reason;$('reviewHand').innerHTML='';x.hand.split(' ').forEach(c=>{const t=document.createElement('span');t.className='review-tile';setTileFace(t,c);t.title=nm(c);if(c===x.q.hand[x.q.answer])t.classList.add('correct');else if(x.wrongChoices.includes(c))t.classList.add('wrong');$('reviewHand').appendChild(t)});renderRankResults(x.q,'reviewRankResults')}
 function openReview(index=reviewHistory.length-1){if(!reviewHistory.length)return;reviewIndex=(index+reviewHistory.length)%reviewHistory.length;renderReview();$('reviewDialog').showModal()}
 function moveReview(step){if(!reviewHistory.length)return;reviewIndex=(reviewIndex+step+reviewHistory.length)%reviewHistory.length;renderReview()}
 function makeReviewHand(hand){const box=document.createElement('div');box.className='review-hand';hand.split(' ').forEach(c=>{const t=document.createElement('span');t.className='review-tile';setTileFace(t,c);t.title=nm(c);box.appendChild(t)});return box}
