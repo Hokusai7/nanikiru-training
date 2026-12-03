@@ -117,13 +117,16 @@
 
 .red-ident-tile{position:relative!important}.red-ident-tile::before{display:none;content:"赤";position:absolute;left:2%;top:9%;z-index:4;background:#8b2028;color:#fff;border:1px solid #fff;border-radius:3px;padding:1px 2px;font:bold clamp(8px,1.5vw,12px)/1.1 sans-serif;pointer-events:none;box-shadow:0 0 0 1px #222}.red-ident-on .red-ident-tile::before{display:block}
 
-.access-counter{font-size:12px;color:var(--ink);opacity:.85;text-align:center;padding:7px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.access-counter strong{font-weight:800}.access-counter[hidden]{display:none}
+.access-counter{color:var(--ink);opacity:.9;text-align:center;padding:8px 12px 10px;border-bottom:1px solid var(--line)}.access-counter[hidden]{display:none}.access-counter .access-label{font-size:12px;font-weight:800;letter-spacing:.06em}.access-counter .access-tiles{display:flex;justify-content:center;align-items:flex-end;gap:4px;flex-wrap:wrap;min-height:42px;margin:4px 0 2px}.access-counter .access-tile{width:clamp(24px,5.2vw,34px);aspect-ratio:var(--tile-aspect);display:block;filter:drop-shadow(0 3px 4px #20392d18)}.access-counter .access-tile img{display:block;width:100%;height:100%;object-fit:contain}.access-counter small{display:block;font-size:11px;color:#6b746f}
+
+.rank-panel{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px 12px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink);background:var(--theme-toolbar,#fffaf0)}.rank-panel label{font-weight:700}.rank-panel select{font:inherit;color:#17332b;background:#fff;border:1px solid #83958a;border-radius:8px;padding:6px 9px;max-width:100%}.rank-panel small{flex-basis:100%;text-align:center;font-size:11px;line-height:1.5}.rank-panel [hidden]{display:none}body[data-inside="black"] .access-counter small{color:#cbd5df}
 </style>
 </head>
 <body>
 <div class="app">
-  <header><div><h1>何切るトレーニング</h1><div class="sub">実戦の牌姿から、切る牌を選ぼう</div></div><div class="score"><span id="score">0</span> 正解<small id="streak" aria-label="連続正解0"></small></div></header>
-<div class="access-counter" id="publicAccessCounter" hidden>累計アクセス：<strong id="publicAccessValue"></strong>回 <small>（集計値）</small></div>
+  <div class="access-counter" id="publicAccessCounter" hidden><div class="access-label">累計アクセス</div><div class="access-tiles" id="publicAccessValue" aria-label="累計アクセス数"></div><small>（集計値）</small></div>
+<header><div><h1>何切るトレーニング</h1><div class="sub">実戦の牌姿から、切る牌を選ぼう</div></div><div class="score"><span id="score">0</span> 正解<small id="streak" aria-label="連続正解0"></small></div></header>
+    <div class="rank-panel"><label for="statsRank">現在の段位（任意）</label><select id="statsRank"><option value="unreported">未回答</option><optgroup label="雀魂"><option value="雀魂・初心">初心</option><option value="雀魂・雀士">雀士</option><option value="雀魂・雀傑">雀傑</option><option value="雀魂・雀豪">雀豪</option><option value="雀魂・雀聖">雀聖</option><option value="雀魂・魂天">魂天</option></optgroup><optgroup label="天鳳"><option value="天鳳・級位">級位</option><option value="天鳳・初段">初段</option><option value="天鳳・二段">二段</option><option value="天鳳・三段">三段</option><option value="天鳳・四段">四段</option><option value="天鳳・五段">五段</option><option value="天鳳・六段">六段</option><option value="天鳳・七段">七段</option><option value="天鳳・八段">八段</option><option value="天鳳・九段">九段</option><option value="天鳳・十段">十段</option><option value="天鳳・天鳳位">天鳳位</option></optgroup><optgroup label="その他"><option value="その他">その他</option></optgroup></select><small>段位・選択牌・正誤を匿名の統計として集計します。各問題の初回回答と、1日1回の回答を記録します（日本時間）。<label><input type="checkbox" id="statsOptOut"> 回答統計に参加しない</label></small></div>
     <div class="theme-toolbar" aria-label="背景色設定">
     <label for="insideTheme">ゲーム内の背景 <select id="insideTheme" aria-label="ゲーム内の背景色"><option value="cream">生成り（標準）</option><option value="white">白</option><option value="blue">淡い青</option><option value="pink">淡いピンク</option><option value="gray">ライトグレー</option><option value="black">黒</option></select></label>
     <label for="outsideTheme">ゲーム外の背景 <select id="outsideTheme" aria-label="ゲーム外の背景色"><option value="forest">深緑（標準）</option><option value="white">白</option><option value="blue">濃い青</option><option value="pink">淡いピンク</option><option value="black">黒</option></select></label>
@@ -188,9 +191,41 @@ function celebrateCorrect(targetRect){if(streak===100){addFeedbackRing(targetRec
 function celebrateWrong(targetRect){addFeedbackRing(targetRect,'wrong-mark')}
 function start(questionSet=Q,retry=false,originWasFull100=false){clearInterval(timerLoop);clearCelebration();order=[...questionSet];isRetryRound=retry;retryOriginWasFull100=originWasFull100;i=score=mistakes=streak=0;reviewHistory=[];reviewIndex=0;currentHadWrong=false;currentWrongChoices=[];updateStreakTheme();if(!retry)elapsedMs=0;timerRunning=false;timerHasStarted=false;bindGameControls();timerLoop=setInterval(renderTimer,250);show()}
 function show(){if(i>=order.length)return finish();locked=false;currentHadWrong=false;currentWrongChoices=[];const q=order[i];q.judge=judge(q);$('counter').textContent=`問題${i+1}/${order.length}`;showContext($('context'),q);$('bar').style.width=`${i/order.length*100}%`;$('result').className='result';$('hand').innerHTML='';q.h.split(' ').forEach(c=>{const b=document.createElement('button');b.className='tile';b.dataset.code=c;setTileFace(b,c);b.title=nm(c);b.setAttribute('aria-label',nm(c));b.onclick=()=>pick(c,b);$('hand').appendChild(b)});stats();renderTimer()}
+
+// First-ever and first daily answer, per question number, in JST.
+const STATS_VERSION='test_1';
+const ANSWER_STATS_KEY='nanikiru-answer-stats-v1:'+STATS_VERSION;
+const statsRank=document.getElementById('statsRank'), statsOptOut=document.getElementById('statsOptOut');
+function initAnswerStats(){
+  try{const r=localStorage.getItem('nanikiru-stats-rank');if([...statsRank.options].some(o=>o.value===r))statsRank.value=r;statsOptOut.checked=localStorage.getItem('nanikiru-stats-optout')==='1';}catch(e){}
+  statsRank.addEventListener('change',()=>{try{localStorage.setItem('nanikiru-stats-rank',statsRank.value)}catch(e){}});
+  statsOptOut.addEventListener('change',()=>{try{localStorage.setItem('nanikiru-stats-optout',statsOptOut.checked?'1':'0')}catch(e){}});
+}
+function jstAnswerDay(now=Date.now()){return new Date(now+9*3600000).toISOString().slice(0,10)}
+function recordAnswerStats(q,choice,ok){
+  if(location.protocol!=='https:'||location.hostname!=='hokusai7.github.io'||!location.pathname.startsWith('/nanikiru-training/'))return;
+  try{
+    const day=jstAnswerDay(), key='q_'+String(q.id);
+    const stored=JSON.parse(localStorage.getItem(ANSWER_STATS_KEY)||'{}');
+    const prior=stored[key]||{};
+    if(prior.day===day)return;
+    const first=!prior.seen;
+    // Keep first-answer history even if the visitor opted out, to avoid counting a later practice answer as first.
+    stored[key]={seen:true,day};
+    localStorage.setItem(ANSWER_STATS_KEY,JSON.stringify(stored));
+    if(statsOptOut.checked||typeof gtag!=='function')return;
+    const rank=statsRank.value==='unreported'?'未回答':statsRank.value;
+    const params={mahjong_rank:rank,question_id:key,selected_tile:choice,answer_result:ok?'correct':'incorrect',stats_version:STATS_VERSION};
+    gtag('event','nanikiru_daily_answer',params);
+    if(first)gtag('event','nanikiru_first_answer',params);
+  }catch(e){/* Storage or analytics failure must never interrupt the game. */}
+}
+initAnswerStats();
+
 function pick(c,b){
  if(locked||b.disabled)return;if(!timerHasStarted)resumeTimer();else if(!timerRunning)return;
  const q=order[i],a=q.judge.correct,ok=a.includes(c),rect=b.getBoundingClientRect();
+ if(!currentHadWrong)recordAnswerStats(q,c,ok);
  if(!ok){if(!currentHadWrong){mistakes++;streak=0}currentHadWrong=true;if(!currentWrongChoices.includes(c))currentWrongChoices.push(c);celebrateWrong(rect);
   if(!$('showWrongAnswer').checked){for(const t of $('hand').children){if(t.dataset.code===c){t.disabled=true;t.classList.add('rejected')}}$('result').className='result show ng waiting';$('resultTitle').textContent='× 不正解';$('answer').textContent='';$('reason').textContent='もう一度、切る牌を選んでください。';$('next').onclick=null;stats();updateStreakTheme();return}
  }else{if(!currentHadWrong){score++;streak++}celebrateCorrect(rect)}
@@ -232,10 +267,24 @@ start();
   const url = "https://script.google.com/macros/s/AKfycbzzSVRpky_GipED_iauoM3Z24HVmHpK9tuU8Flv8EtjMIBq0PDkqDwpisssNRyaDxKq/exec";
   const box = document.getElementById('publicAccessCounter');
   const value = document.getElementById('publicAccessValue');
+  const suits = ['m','p','s'];
   let pending;
+  function renderAccessCountTiles(total){
+    value.replaceChildren();
+    const digits = String(total).replace(/\D/g,'') || '0';
+    for(const ch of digits){
+      const code = ch==='0' ? 'P' : ch + suits[Math.floor(Math.random()*suits.length)];
+      const tile = document.createElement('span');
+      tile.className='access-tile';
+      setTileFace(tile,code);
+      tile.title = ch==='0' ? '0（白）' : ch;
+      tile.setAttribute('aria-label', ch==='0' ? '0（白）' : ch);
+      value.appendChild(tile);
+    }
+  }
   window.receiveAccessCount = function(data){
     if(data && Number.isSafeInteger(data.totalViews) && data.totalViews>=0){
-      value.textContent=data.totalViews.toLocaleString('ja-JP');
+      renderAccessCountTiles(data.totalViews);
       box.hidden=false;
     }
   };
