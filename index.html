@@ -144,10 +144,11 @@
     <div class="progress"><i id="bar"></i></div>
     <div class="action-row"><div class="timer-stats"><button class="timer-btn" id="timerBtn">00:00</button><div class="problem-stats"><span id="counter">問題1</span><span class="correct-count">○<span id="correctCount">0</span></span><span class="wrong-count">×<span id="wrongCount">0</span></span></div></div><div class="prompt"><strong>あなたなら何を切る？</strong><div class="rank-inline"><label for="statsRank">雀魂段位（任意）</label><select id="statsRank"><option value="unreported">段位を選択</option><optgroup label="雀魂"><option value="雀魂・初心">初心</option><option value="雀魂・雀士">雀士</option><option value="雀魂・雀傑">雀傑</option><option value="雀魂・雀豪">雀豪</option><option value="雀魂・雀聖">雀聖</option><option value="雀魂・魂天">魂天</option></optgroup></select></div></div><div class="action-buttons"><button class="top-restart-btn" id="topRestartBtn">最初から</button><button class="end-btn" id="endBtn">ここで終了</button></div></div>
     
-    <div class="rank-panel"><small>段位・選択牌・正誤をブラウザ識別IDとともに統計用に記録します。各問題の初回回答と、1日1回の回答を記録します（日本時間）。<label><input type="checkbox" id="statsOptOut"> 回答統計に参加しない</label></small></div>
+    
     <div id="context" class="context"></div><div class="hand" id="hand" aria-label="手牌"></div>
     <section class="result" id="result" aria-live="polite"><h2 id="resultTitle"></h2><p class="answer" id="answer"></p><p id="reason"></p><div id="rankResults" class="rank-results" hidden></div><button class="next" id="next">次の問題へ</button></section>
     <p class="image-credit">牌画像：<a href="https://bangbang.info/download.html" target="_blank" rel="noopener noreferrer">バンバン 麻雀牌フリー素材</a></p>
+    <div class="rank-panel"><small>段位・選択牌・正誤をブラウザ識別IDとともに統計用に記録します。各問題の初回回答と、1日1回の回答を記録します（日本時間）。<label><input type="checkbox" id="statsOptOut"> 回答統計に参加しない</label></small></div>
     <div class="rule"><details class="rules-details" open><summary>ルール</summary><div class="rules-body">手牌から切りたい牌を1枚選択してください。同じ種類の牌はどれを選んでも同じ判定です（赤5と通常5は区別します）。回答後に正解と簡易解説を表示します。<br><br><b>牌の略称（解説内の表記）</b><br>m：萬子（マンズ）、p：筒子（ピンズ）、s：索子（ソーズ）<br>例：5m＝5萬、5p＝5筒、5s＝5索。0m・0p・0sは赤5萬・赤5筒・赤5索を表します。</div></details></div></main>
   <dialog id="reviewDialog">
     <div class="review-head"><button class="review-nav" id="reviewPrev" aria-label="前の問題">◀</button><div><h2 id="reviewTitle">問題の解説</h2></div><button class="review-nav" id="reviewNext" aria-label="次の問題">▶</button></div>
