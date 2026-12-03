@@ -122,6 +122,8 @@
 .rank-panel{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px 12px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink);background:var(--theme-toolbar,#fffaf0)}.rank-panel label{font-weight:700}.rank-panel select{font:inherit;color:#17332b;background:#fff;border:1px solid #83958a;border-radius:8px;padding:6px 9px;max-width:100%}.rank-panel small{flex-basis:100%;text-align:center;font-size:11px;line-height:1.5}.rank-panel [hidden]{display:none}body[data-inside="black"] .access-counter small{color:#cbd5df}
 
 .prompt{display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}.prompt strong{font-size:clamp(15px,2.5vw,22px)}.rank-inline{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--ink)}.rank-inline select{font:inherit;font-size:12px;font-weight:700;max-width:138px;min-width:88px;border:1px solid #83958a;border-radius:8px;background:#fff;color:#17332b;padding:6px 8px;cursor:pointer}.rank-inline select:focus-visible{outline:3px solid #d6aa4e;outline-offset:2px}.rank-inline select[data-unset="true"]{border-color:#b68a30;box-shadow:0 0 0 1px #d6aa4e;background:#fff8e3}.rank-panel{background:transparent;border:0;padding:0 4px;margin:0 0 8px;gap:0}.rank-panel small{color:var(--ink);opacity:.85}.rank-panel small label{display:inline-block;white-space:nowrap;margin-left:6px}.rank-panel input{vertical-align:middle;margin:0 2px 0 0}@media(max-width:860px){.action-row{grid-template-columns:minmax(0,1fr) auto;row-gap:7px}.timer-stats{grid-column:1;grid-row:1}.action-buttons{grid-column:2;grid-row:1}.action-row .prompt{grid-column:1/-1;grid-row:2}}@media(max-width:520px){.prompt{gap:7px}.prompt strong{font-size:clamp(13px,4vw,18px)}.rank-inline{font-size:10px;gap:3px}.rank-inline select{font-size:11px;max-width:115px;padding:5px 4px;min-width:0}.rank-panel small{font-size:10px}}@media(max-width:340px){.rank-inline label{font-size:9px}.prompt{gap:4px}}
+
+.rank-results{margin:14px 0 4px;padding:12px 0 0;border-top:1px solid var(--line);font-size:13px}.rank-results[hidden],.result.waiting .rank-results{display:none}.rank-results h3{font-size:15px;margin:0 0 6px;color:var(--ink)}.rank-results p{font-size:12px;margin:5px 0}.rank-results table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.rank-results th,.rank-results td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right}.rank-results th:first-child,.rank-results td:first-child{text-align:left}.rank-results td small{font-size:10px;opacity:.8;white-space:nowrap}.rank-results .rank-note{opacity:.8;font-size:11px}.rank-results details{margin:8px 0}.rank-results summary{cursor:pointer;font-weight:700}.rank-results summary:focus-visible{outline:2px solid currentColor}
 </style>
 </head>
 <body>
@@ -144,7 +146,7 @@
     
     <div class="rank-panel"><small>段位・選択牌・正誤を匿名の統計として集計します。各問題の初回回答と、1日1回の回答を記録します（日本時間）。<label><input type="checkbox" id="statsOptOut"> 回答統計に参加しない</label></small></div>
     <div id="context" class="context"></div><div class="hand" id="hand" aria-label="手牌"></div>
-    <section class="result" id="result" aria-live="polite"><h2 id="resultTitle"></h2><p class="answer" id="answer"></p><p id="reason"></p><button class="next" id="next">次の問題へ</button></section>
+    <section class="result" id="result" aria-live="polite"><h2 id="resultTitle"></h2><p class="answer" id="answer"></p><p id="reason"></p><div id="rankResults" class="rank-results" hidden></div><button class="next" id="next">次の問題へ</button></section>
     <p class="image-credit">牌画像：<a href="https://bangbang.info/download.html" target="_blank" rel="noopener noreferrer">バンバン 麻雀牌フリー素材</a></p>
     <div class="rule"><details class="rules-details" open><summary>ルール</summary><div class="rules-body">手牌から切りたい牌を1枚選択してください。同じ種類の牌はどれを選んでも同じ判定です（赤5と通常5は区別します）。回答後に正解と簡易解説を表示します。<br><br><b>牌の略称（解説内の表記）</b><br>m：萬子（マンズ）、p：筒子（ピンズ）、s：索子（ソーズ）<br>例：5m＝5萬、5p＝5筒、5s＝5索。0m・0p・0sは赤5萬・赤5筒・赤5索を表します。</div></details></div></main>
   <dialog id="reviewDialog">
@@ -193,7 +195,7 @@ function startFireworkFestival(){const runId=celebrationRunId,colors=STREAK_COLO
 function celebrateCorrect(targetRect){if(streak===100){addFeedbackRing(targetRect,'rainbow-ring');addMilestoneSparkles(targetRect,STREAK_COLORS.map(x=>x[0]),'ultimate');startFireworkFestival();return}if(streak===50){const nextStage=5;addFeedbackRing(targetRect,'success-ring transition-color',STREAK_COLORS[4],STREAK_COLORS[nextStage]);addMilestoneSparkles(targetRect,[STREAK_COLORS[nextStage][0],'#a66f00','#fff4bd'],'grand');return}const ringSize=streak>0?104+((streak-1)%5)*14:104;if(streak>0&&streak%10===0){const nextStage=Math.min(9,streak/10);addFeedbackRing(targetRect,'success-ring transition-color',STREAK_COLORS[nextStage-1],STREAK_COLORS[nextStage],ringSize);addMilestoneSparkles(targetRect,[STREAK_COLORS[nextStage][0],'#fff4bd'],'normal');return}const stage=Math.min(9,Math.floor(streak/10));addFeedbackRing(targetRect,'success-ring',STREAK_COLORS[stage],null,ringSize);if(streak>0&&streak%5===0)addMilestoneSparkles(targetRect,[STREAK_COLORS[stage][0],'#fff4bd'],'small')}
 function celebrateWrong(targetRect){addFeedbackRing(targetRect,'wrong-mark')}
 function start(questionSet=Q,retry=false,originWasFull100=false){clearInterval(timerLoop);clearCelebration();order=[...questionSet];isRetryRound=retry;retryOriginWasFull100=originWasFull100;i=score=mistakes=streak=0;reviewHistory=[];reviewIndex=0;currentHadWrong=false;currentWrongChoices=[];updateStreakTheme();if(!retry)elapsedMs=0;timerRunning=false;timerHasStarted=false;bindGameControls();initAnswerStats();timerLoop=setInterval(renderTimer,250);show()}
-function show(){if(i>=order.length)return finish();locked=false;currentHadWrong=false;currentWrongChoices=[];const q=order[i];q.judge=judge(q);$('counter').textContent=`問題${i+1}/${order.length}`;showContext($('context'),q);$('bar').style.width=`${i/order.length*100}%`;$('result').className='result';$('hand').innerHTML='';q.h.split(' ').forEach(c=>{const b=document.createElement('button');b.className='tile';b.dataset.code=c;setTileFace(b,c);b.title=nm(c);b.setAttribute('aria-label',nm(c));b.onclick=()=>pick(c,b);$('hand').appendChild(b)});stats();renderTimer()}
+function show(){resetRankResults();if(i>=order.length)return finish();locked=false;currentHadWrong=false;currentWrongChoices=[];const q=order[i];q.judge=judge(q);$('counter').textContent=`問題${i+1}/${order.length}`;showContext($('context'),q);$('bar').style.width=`${i/order.length*100}%`;$('result').className='result';$('hand').innerHTML='';q.h.split(' ').forEach(c=>{const b=document.createElement('button');b.className='tile';b.dataset.code=c;setTileFace(b,c);b.title=nm(c);b.setAttribute('aria-label',nm(c));b.onclick=()=>pick(c,b);$('hand').appendChild(b)});stats();renderTimer()}
 
 // First-ever and first daily answer, per question number, in JST.
 const STATS_VERSION='test_1';
@@ -231,6 +233,40 @@ function recordAnswerStats(q,choice,ok){
   }catch(e){/* Storage or analytics failure must never interrupt the game. */}
 }
 
+
+const RANK_PUBLIC_URL='https://script.google.com/macros/s/AKfycbzzSVRpky_GipED_iauoM3Z24HVmHpK9tuU8Flv8EtjMIBq0PDkqDwpisssNRyaDxKq/exec';
+const RANK_ORDER=['雀魂・初心','雀魂・雀士','雀魂・雀傑','雀魂・雀豪','雀魂・雀聖','雀魂・魂天','天鳳・級位','天鳳・初段','天鳳・二段','天鳳・三段','天鳳・四段','天鳳・五段','天鳳・六段','天鳳・七段','天鳳・八段','天鳳・九段','天鳳・十段','天鳳・天鳳位','その他'];
+let rankSnapshot=null,rankRequest=null,rankRequestTime=0,rankVisibleQuestion=null;
+function resetRankResults(){rankVisibleQuestion=null;const el=$('rankResults');if(el){el.hidden=true;el.replaceChildren()}}
+function loadRankSnapshot(){
+ if(rankRequest)return rankRequest;
+ if(rankSnapshot&&Date.now()-rankRequestTime<3600000)return Promise.resolve(rankSnapshot);
+ rankRequest=new Promise(resolve=>{
+   const script=document.createElement('script');let done=false,timer;
+   function finish(data){if(done)return;done=true;clearTimeout(timer);script.remove();delete window.receiveRankStats;resolve(data)}
+   window.receiveRankStats=data=>finish(data&&data.version===STATS_VERSION&&data.ready===true&&data.questions&&typeof data.questions==='object'?data:null);
+   script.src=RANK_PUBLIC_URL+'?callback=receiveRankStats&version='+encodeURIComponent(STATS_VERSION)+'&_='+Date.now();
+   script.onerror=()=>finish(null);script.onload=()=>{if(!done)finish(null)};timer=setTimeout(()=>finish(null),12000);document.head.appendChild(script);
+ }).then(data=>{rankRequest=null;if(data){rankSnapshot=data;rankRequestTime=Date.now()}return data||rankSnapshot});
+ return rankRequest;
+}
+function renderRankResults(q){
+ const el=$('rankResults');if(!el)return;rankVisibleQuestion=q;el.hidden=false;el.replaceChildren();
+ const heading=document.createElement('h3');heading.textContent='この問題の段位別正答率';el.append(heading);
+ const msg=document.createElement('p');msg.textContent='集計データを取得中…';el.append(msg);
+ loadRankSnapshot().then(data=>{
+   if(rankVisibleQuestion!==q||$('rankResults')!==el||!locked)return;
+   msg.remove();
+   const rows=data?.questions?.['q_'+String(q.id)]||{};
+   const valid=RANK_ORDER.filter(r=>Array.isArray(rows[r])&&Number.isSafeInteger(rows[r][0])&&rows[r][0]>=10&&Number.isSafeInteger(rows[r][1])&&rows[r][1]>=0&&rows[r][1]<=rows[r][0]);
+   if(!valid.length){msg.textContent=data?'初回回答が10件以上の段位から表示します（現在集計中）。':'段位別データは現在取得できません。';el.append(msg);return}
+   const groups=[['雀魂',valid.filter(r=>r.startsWith('雀魂・'))],['天鳳',valid.filter(r=>r.startsWith('天鳳・'))],['その他',valid.filter(r=>r==='その他')]];
+   for(const [name,ranks] of groups){if(!ranks.length)continue;const details=document.createElement('details');details.open=true;const summary=document.createElement('summary');summary.textContent=name;details.append(summary);const table=document.createElement('table');const head=document.createElement('tr');for(const text of ['段位','初回','累計']){const th=document.createElement('th');th.textContent=text;th.scope='col';head.append(th)}const thead=document.createElement('thead');thead.append(head);table.append(thead);const body=document.createElement('tbody');
+     for(const r of ranks){const [n,c,d,k]=rows[r];const tr=document.createElement('tr');const label=document.createElement('td');label.textContent=r.split('・').pop();tr.append(label);for(const [total,correct] of [[n,c],[d,k]]){const td=document.createElement('td');if(Number.isSafeInteger(total)&&total>=10&&Number.isSafeInteger(correct)&&correct>=0&&correct<=total){td.textContent=(100*correct/total).toFixed(1)+'% ';const small=document.createElement('small');small.textContent='('+total.toLocaleString('ja-JP')+'件)';td.append(small)}else td.textContent='—';tr.append(td)}body.append(tr)}table.append(body);details.append(table);el.append(details)}
+   const note=document.createElement('p');note.className='rank-note';note.textContent='初回・累計ともに10件以上の集計値を表示。累計は1日1回の回答（初回を含む）。自己申告段位・端末単位の集計です。';el.append(note);
+ });
+}
+
 function pick(c,b){
  if(locked||b.disabled)return;if(!timerHasStarted)resumeTimer();else if(!timerRunning)return;
  const q=order[i],a=q.judge.correct,ok=a.includes(c),rect=b.getBoundingClientRect();
@@ -240,7 +276,7 @@ function pick(c,b){
  }else{if(!currentHadWrong){score++;streak++}celebrateCorrect(rect)}
  locked=true;reviewHistory.push({number:i+1,round:q.r,seat:q.s,hand:q.h,answer:'正解：打'+a.map(nm).join('・'),reason:q.judge.reason,firstTry:ok&&!currentHadWrong,wrongChoices:[...currentWrongChoices],q});
  for(const t of $('hand').children){t.disabled=true;t.classList.remove('rejected');if(a.includes(t.dataset.code))t.classList.add('correct');else if(currentWrongChoices.includes(t.dataset.code))t.classList.add('wrong');else t.classList.add('muted')}
- $('result').className='result show '+(ok?'ok':'ng');$('resultTitle').textContent=ok?'○ 正解！':'× 不正解';$('answer').textContent='正解：打'+a.map(nm).join('・');$('reason').textContent=q.judge.reason;$('next').textContent=i+1===order.length?'結果を見る':'次の問題へ';$('next').onclick=()=>{i++;show()};$('bar').style.width=(i+1)/order.length*100+'%';stats();updateStreakTheme();if(ok&&$('autoNextCorrect').checked){i++;show()}
+ $('result').className='result show '+(ok?'ok':'ng');$('resultTitle').textContent=ok?'○ 正解！':'× 不正解';$('answer').textContent='正解：打'+a.map(nm).join('・');$('reason').textContent=q.judge.reason;$('next').textContent=i+1===order.length?'結果を見る':'次の問題へ';$('next').onclick=()=>{i++;show()};$('bar').style.width=(i+1)/order.length*100+'%';stats();updateStreakTheme();if(ok&&$('autoNextCorrect').checked){i++;show()}else{renderRankResults(q)}
 }
 function stats(){$('score').textContent=score;$('streak').textContent=streak?streak+'連続正解':'';$('streak').setAttribute('aria-label',`連続正解${streak}`);if($('correctCount'))$('correctCount').textContent=score;if($('wrongCount'))$('wrongCount').textContent=mistakes}
 function renderReview(){const x=reviewHistory[reviewIndex];if(!x)return;$('reviewTitle').textContent=`問題 ${x.number} の解説`;showContext($('reviewContext'),x.q);$('reviewAnswer').textContent=x.answer;$('reviewReason').textContent=x.reason;$('reviewHand').innerHTML='';x.hand.split(' ').forEach(c=>{const t=document.createElement('span');t.className='review-tile';setTileFace(t,c);t.title=nm(c);if(c===x.q.hand[x.q.answer])t.classList.add('correct');else if(x.wrongChoices.includes(c))t.classList.add('wrong');$('reviewHand').appendChild(t)})}
