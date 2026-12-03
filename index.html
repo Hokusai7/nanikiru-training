@@ -258,12 +258,12 @@ function renderRankResults(q){
    if(rankVisibleQuestion!==q||$('rankResults')!==el||!locked)return;
    msg.remove();
    const rows=data?.questions?.['q_'+String(q.id)]||{};
-   const valid=RANK_ORDER.filter(r=>Array.isArray(rows[r])&&Number.isSafeInteger(rows[r][0])&&rows[r][0]>=10&&Number.isSafeInteger(rows[r][1])&&rows[r][1]>=0&&rows[r][1]<=rows[r][0]);
-   if(!valid.length){msg.textContent=data?'初回回答が10件以上の段位から表示します（現在集計中）。':'段位別データは現在取得できません。';el.append(msg);return}
+   const valid=RANK_ORDER.filter(r=>Array.isArray(rows[r])&&Number.isSafeInteger(rows[r][0])&&rows[r][0]>=1&&Number.isSafeInteger(rows[r][1])&&rows[r][1]>=0&&rows[r][1]<=rows[r][0]);
+   if(!valid.length){msg.textContent=data?'初回回答が1件以上の段位から表示します（現在集計中）。':'段位別データは現在取得できません。';el.append(msg);return}
    const groups=[['雀魂',valid]];
    for(const [name,ranks] of groups){if(!ranks.length)continue;const details=document.createElement('details');details.open=true;const summary=document.createElement('summary');summary.textContent=name;details.append(summary);const table=document.createElement('table');const head=document.createElement('tr');for(const text of ['段位','初回','累計']){const th=document.createElement('th');th.textContent=text;th.scope='col';head.append(th)}const thead=document.createElement('thead');thead.append(head);table.append(thead);const body=document.createElement('tbody');
-     for(const r of ranks){const [n,c,d,k]=rows[r];const tr=document.createElement('tr');const label=document.createElement('td');label.textContent=r.split('・').pop();tr.append(label);for(const [total,correct] of [[n,c],[d,k]]){const td=document.createElement('td');if(Number.isSafeInteger(total)&&total>=10&&Number.isSafeInteger(correct)&&correct>=0&&correct<=total){td.textContent=(100*correct/total).toFixed(1)+'% ';const small=document.createElement('small');small.textContent='('+total.toLocaleString('ja-JP')+'件)';td.append(small)}else td.textContent='—';tr.append(td)}body.append(tr)}table.append(body);details.append(table);el.append(details)}
-   const note=document.createElement('p');note.className='rank-note';note.textContent='初回・累計ともに10件以上の集計値を表示。累計は1日1回の回答（初回を含む）。自己申告段位・端末単位の集計です。';el.append(note);
+     for(const r of ranks){const [n,c,d,k]=rows[r];const tr=document.createElement('tr');const label=document.createElement('td');label.textContent=r.split('・').pop();tr.append(label);for(const [total,correct] of [[n,c],[d,k]]){const td=document.createElement('td');if(Number.isSafeInteger(total)&&total>=1&&Number.isSafeInteger(correct)&&correct>=0&&correct<=total){td.textContent=(100*correct/total).toFixed(1)+'% ';const small=document.createElement('small');small.textContent='('+total.toLocaleString('ja-JP')+'件)';td.append(small)}else td.textContent='—';tr.append(td)}body.append(tr)}table.append(body);details.append(table);el.append(details)}
+   const note=document.createElement('p');note.className='rank-note';note.textContent='初回・累計ともに1件以上の集計値を表示。累計は1日1回の回答（初回を含む）。自己申告段位・端末単位の集計です。';el.append(note);
  });
 }
 
