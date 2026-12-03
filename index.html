@@ -154,7 +154,7 @@
     
     
     <div id="context" class="context"></div><div class="hand" id="hand" aria-label="手牌"></div>
-    <section class="result" id="result" aria-live="polite"><h2 id="resultTitle"></h2><p class="answer" id="answer"></p><p id="reason"></p><div id="rankResults" class="rank-results" hidden></div><button class="next" id="next">次の問題へ</button></section>
+    <section class="result" id="result" aria-live="polite"><h2 id="resultTitle"></h2><p class="answer" id="answer"></p><p id="reason"></p><button class="next" id="next">次の問題へ</button><div id="rankResults" class="rank-results" hidden></div></section>
     <p class="image-credit">牌画像：<a href="https://bangbang.info/download.html" target="_blank" rel="noopener noreferrer">バンバン 麻雀牌フリー素材</a></p>
     <div class="rank-panel"><small>段位・選択牌・正誤をブラウザ識別IDとともに統計用に記録します。各問題の初回回答と、1日1回の回答を記録します（日本時間）。<label><input type="checkbox" id="statsOptOut"> 回答統計に参加しない</label></small></div>
     <div class="rule"><details class="rules-details" open><summary>ルール</summary><div class="rules-body">手牌から切りたい牌を1枚選択してください。同じ種類の牌はどれを選んでも同じ判定です（赤5と通常5は区別します）。回答後に正解と簡易解説を表示します。<br><br><b>牌の略称（解説内の表記）</b><br>m：萬子（マンズ）、p：筒子（ピンズ）、s：索子（ソーズ）<br>例：5m＝5萬、5p＝5筒、5s＝5索。0m・0p・0sは赤5萬・赤5筒・赤5索を表します。</div></details></div></main>
@@ -241,6 +241,7 @@ function recordAnswerStats(q,choice,ok){
   const promise=send().catch(()=>send()).then(()=>true).catch(()=>false);
   // The opaque response cannot confirm saving; only opt-out history is stored locally. Server handles duplicate submissions.
   sheetWrites.set(key+'|'+day,promise);
+  Promise.resolve(rankPending.get(key)).then(()=>loadRankSnapshot(q));
   if(typeof gtag==='function'){const params={mahjong_rank:rank,question_id:key,selected_tile:choice,answer_result:ok?'correct':'incorrect',stats_version:STATS_VERSION};gtag('event','nanikiru_daily_answer',params);if(!prior.seen)gtag('event','nanikiru_first_answer',params);}
  }catch(e){}
 }
@@ -250,35 +251,44 @@ function recordAnswerStats(q,choice,ok){
 const RANK_PUBLIC_URL='https://script.google.com/macros/s/AKfycbzzSVRpky_GipED_iauoM3Z24HVmHpK9tuU8Flv8EtjMIBq0PDkqDwpisssNRyaDxKq/exec';
 const TENHOU_ORDER=["天鳳・新人〜5級", "天鳳・4〜1級", "天鳳・初〜二段", "天鳳・三〜四段", "天鳳・五〜六段", "天鳳・七段以上"];
 const RANK_ORDER=['雀魂・初心','雀魂・雀士','雀魂・雀傑','雀魂・雀豪','雀魂・雀聖','雀魂・魂天'];
-let rankSnapshot=null,rankRequest=null,rankRequestTime=0,rankVisibleQuestion=null;
+const rankCache=new Map(),rankPending=new Map(),rankListeners=new Map();let rankVisibleQuestion=null,rankPrefetch=null;
+const rankStorageKey='nanikiru-rank-cache-v2:'+STATS_VERSION;
+try{const saved=JSON.parse(localStorage.getItem(rankStorageKey)||'{}');for(const [k,v] of Object.entries(saved))rankCache.set(k,v)}catch(e){}
+function saveRankCache(){try{localStorage.setItem(rankStorageKey,JSON.stringify(Object.fromEntries(rankCache)))}catch(e){}}
 function resetRankResults(){rankVisibleQuestion=null;const el=$('rankResults');if(el){el.hidden=true;el.replaceChildren()}}
-function loadRankSnapshot(q){
- const key='q_'+String(q.id);
- return Promise.resolve(sheetWrites.get(key+'|'+jstAnswerDay())).then(()=>new Promise(resolve=>{
-  const script=document.createElement('script');let done=false,timer;
-  const cb='receiveRankStats_'+Math.random().toString(36).slice(2);
-  function finish(data){if(done)return;done=true;clearTimeout(timer);script.remove();delete window[cb];resolve(data)}
-  window[cb]=data=>finish(data&&data.version===STATS_VERSION&&data.ready===true&&data.questions?data:null);
-  script.src=RANK_PUBLIC_URL+'?callback='+cb+'&version='+encodeURIComponent(STATS_VERSION)+'&q='+encodeURIComponent(key)+'&_='+Date.now();
-  script.onerror=()=>finish(null);script.onload=()=>{if(!done)finish(null)};timer=setTimeout(()=>finish(null),15000);document.head.appendChild(script);
- }));
-}
+function requestRankSnapshot(key){return new Promise(resolve=>{
+ const script=document.createElement('script');let done=false,timer;
+ const cb='receiveRankStats_'+Math.random().toString(36).slice(2);
+ function finish(data){if(done)return;done=true;clearTimeout(timer);script.remove();delete window[cb];resolve(data)}
+ window[cb]=data=>finish(data&&data.version===STATS_VERSION&&data.ready===true&&data.questions?data:null);
+ script.src=RANK_PUBLIC_URL+'?callback='+cb+'&version='+encodeURIComponent(STATS_VERSION)+'&q='+encodeURIComponent(key)+'&_='+Date.now();
+ script.onerror=()=>finish(null);script.onload=()=>{if(!done)finish(null)};timer=setTimeout(()=>finish(null),35000);document.head.appendChild(script);
+})}
+const rankUpdated=new Set();
+function prefetchRanks(){if(rankPrefetch)return rankPrefetch;rankPrefetch=requestRankSnapshot('all').then(data=>{if(data){for(const q of Q){const key='q_'+String(q.id);if(!rankUpdated.has(key))rankCache.set(key,data.questions[key]||{});}saveRankCache();}return data});return rankPrefetch;}
+function loadRankSnapshot(q){const key='q_'+String(q.id);if(rankPending.has(key))return rankPending.get(key);const job=Promise.resolve(sheetWrites.get(key+'|'+jstAnswerDay())).then(()=>requestRankSnapshot(key)).then(data=>{if(data){rankUpdated.add(key);rankCache.set(key,data.questions[key]||{});saveRankCache();}return data;}).finally(()=>rankPending.delete(key));rankPending.set(key,job);return job;}
 const rankRenderTokens=new WeakMap();
 function renderRankResults(q,target='rankResults'){
  const el=typeof target==='string'?$(target):target;if(!el)return;const token={};rankRenderTokens.set(el,token);if(target==='rankResults')rankVisibleQuestion=q;el.hidden=false;el.replaceChildren();
  const heading=document.createElement('h3');heading.textContent='この問題の段位別正答率';el.append(heading);
  const msg=document.createElement('p');msg.textContent='集計データを取得中…';el.append(msg);
- loadRankSnapshot(q).then(data=>{
+ const key='q_'+String(q.id);
+ function paint(data,updating=false){
    if(rankRenderTokens.get(el)!==token||!el.isConnected||(typeof target==='string'&&$(target)!==el))return;
    if(target==='rankResults'&&(rankVisibleQuestion!==q||!locked))return;
-   msg.remove();
+   el.replaceChildren(heading);
    const rows=data?.questions?.['q_'+String(q.id)]||{};
    const valid=r=>Array.isArray(rows[r])&&rows[r].length===4&&rows[r].every(Number.isSafeInteger)&&rows[r][0]>=0&&rows[r][1]>=0&&rows[r][1]<=rows[r][0]&&rows[r][2]>=0&&rows[r][3]>=0&&rows[r][3]<=rows[r][2];
-   if(!data){msg.textContent='段位別データは現在取得できません。';el.append(msg);return}
+   if(!data){msg.textContent=updating?'集計データを取得中…':'段位別データは現在取得できません。';el.append(msg);return}
    const table=document.createElement('table');table.className='dual-rank-table';const head=document.createElement('thead');const groups=document.createElement('tr');for(const name of ['雀魂','天鳳']){const th=document.createElement('th');th.colSpan=3;th.textContent=name;groups.append(th)}head.append(groups);const header=document.createElement('tr');for(const name of ['段位','初回','累計','段位','初回','累計']){const th=document.createElement('th');th.textContent=name;header.append(th)}head.append(header);table.append(head);const body=document.createElement('tbody');
    for(let i=0;i<RANK_ORDER.length;i++){const tr=document.createElement('tr');for(const r of [RANK_ORDER[i],TENHOU_ORDER[i]]){const label=document.createElement('td');label.textContent=r.split('・').pop();tr.append(label);const [n,c,d,k]=valid(r)?rows[r]:[0,0,0,0];for(const [total,correct] of [[n,c],[d,k]]){const td=document.createElement('td');if(total>=1){td.textContent=(100*correct/total).toFixed(1)+'%';const small=document.createElement('small');small.textContent='('+total.toLocaleString('ja-JP')+'件)';td.append(small)}else td.textContent='—';tr.append(td)}}body.append(tr)}table.append(body);el.append(table);
-   const note=document.createElement('p');note.className='rank-note';note.textContent='初回・累計ともに1件以上の集計値を表示。累計は1日1回の回答（初回を含む）。自己申告段位・ブラウザ単位。雀魂と天鳳は独立集計です。横並びは便宜上の区分です。';el.append(note);
- });
+   const note=document.createElement('p');note.className='rank-note';note.textContent='初回・累計ともに1件以上の集計値を表示。累計は1日1回の回答（初回を含む）。自己申告段位・ブラウザ単位。雀魂と天鳳は独立集計です。横並びは便宜上の区分です。';el.append(note);if(updating){msg.textContent='最新データに更新中…';el.append(msg)}
+ }
+ const cached=()=>rankCache.has(key)?{questions:{[key]:rankCache.get(key)}}:null;
+ paint(cached(),true);
+ const writing=sheetWrites.has(key+'|'+jstAnswerDay());
+ const job=writing?loadRankSnapshot(q):prefetchRanks().then(data=>data?{questions:{[key]:rankCache.get(key)||{}}}:loadRankSnapshot(q));
+ job.then(data=>{paint(data||cached(),false);if(!data&&cached()&&rankRenderTokens.get(el)===token&&el.isConnected){msg.textContent='最新データを取得できなかったため、保存済みの統計を表示しています。';el.append(msg)}});
 }
 
 function pick(c,b){
@@ -320,6 +330,7 @@ function finish(){pauseTimer();clearInterval(timerLoop);const finalTime=timeText
 (function initShowWrongAnswer(){const box=$('showWrongAnswer');try{box.checked=localStorage.getItem('nanikiru-show-wrong-answer')==='1'}catch(e){}box.addEventListener('change',()=>{try{localStorage.setItem('nanikiru-show-wrong-answer',box.checked?'1':'0')}catch(e){}})})();
 (function initRedIdent(){const box=$('redIdent');try{box.checked=localStorage.getItem('nanikiru-red-ident')==='1'}catch(e){}function update(){document.body.classList.toggle('red-ident-on',box.checked)}update();box.addEventListener('change',()=>{update();try{localStorage.setItem('nanikiru-red-ident',box.checked?'1':'0')}catch(e){}})})();
 start();
+prefetchRanks();
 </script>
 <script>
 (function loadPublicAccessCount(){
