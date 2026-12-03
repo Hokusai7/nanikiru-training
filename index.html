@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="ja">
 <head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WXGHSHWDJ2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-WXGHSHWDJ2');
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#123d32">
@@ -108,11 +116,14 @@
 .timer-stats{display:flex;align-items:center;gap:10px;justify-self:start;min-width:0;white-space:nowrap}.timer-stats .problem-stats{font-size:14px}.action-row{grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}@media(max-width:650px){.action-row{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.timer-stats{grid-column:1;grid-row:1;gap:5px}.timer-stats .problem-stats{font-size:11px;gap:4px}.action-buttons{grid-column:2;grid-row:1}.action-row .prompt{grid-column:1/-1;grid-row:2}}
 
 .red-ident-tile{position:relative!important}.red-ident-tile::before{display:none;content:"赤";position:absolute;left:2%;top:9%;z-index:4;background:#8b2028;color:#fff;border:1px solid #fff;border-radius:3px;padding:1px 2px;font:bold clamp(8px,1.5vw,12px)/1.1 sans-serif;pointer-events:none;box-shadow:0 0 0 1px #222}.red-ident-on .red-ident-tile::before{display:block}
+
+.access-counter{font-size:12px;color:var(--ink);opacity:.85;text-align:center;padding:7px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.access-counter strong{font-weight:800}.access-counter[hidden]{display:none}
 </style>
 </head>
 <body>
 <div class="app">
   <header><div><h1>何切るトレーニング</h1><div class="sub">実戦の牌姿から、切る牌を選ぼう</div></div><div class="score"><span id="score">0</span> 正解<small id="streak" aria-label="連続正解0"></small></div></header>
+<div class="access-counter" id="publicAccessCounter" hidden>累計アクセス：<strong id="publicAccessValue"></strong>回 <small>（集計値）</small></div>
     <div class="theme-toolbar" aria-label="背景色設定">
     <label for="insideTheme">ゲーム内の背景 <select id="insideTheme" aria-label="ゲーム内の背景色"><option value="cream">生成り（標準）</option><option value="white">白</option><option value="blue">淡い青</option><option value="pink">淡いピンク</option><option value="gray">ライトグレー</option><option value="black">黒</option></select></label>
     <label for="outsideTheme">ゲーム外の背景 <select id="outsideTheme" aria-label="ゲーム外の背景色"><option value="forest">深緑（標準）</option><option value="white">白</option><option value="blue">濃い青</option><option value="pink">淡いピンク</option><option value="black">黒</option></select></label>
@@ -215,6 +226,25 @@ function finish(){pauseTimer();clearInterval(timerLoop);const finalTime=timeText
 (function initShowWrongAnswer(){const box=$('showWrongAnswer');try{box.checked=localStorage.getItem('nanikiru-show-wrong-answer')==='1'}catch(e){}box.addEventListener('change',()=>{try{localStorage.setItem('nanikiru-show-wrong-answer',box.checked?'1':'0')}catch(e){}})})();
 (function initRedIdent(){const box=$('redIdent');try{box.checked=localStorage.getItem('nanikiru-red-ident')==='1'}catch(e){}function update(){document.body.classList.toggle('red-ident-on',box.checked)}update();box.addEventListener('change',()=>{update();try{localStorage.setItem('nanikiru-red-ident',box.checked?'1':'0')}catch(e){}})})();
 start();
+</script>
+<script>
+(function loadPublicAccessCount(){
+  const url = "https://script.google.com/macros/s/AKfycbzzSVRpky_GipED_iauoM3Z24HVmHpK9tuU8Flv8EtjMIBq0PDkqDwpisssNRyaDxKq/exec";
+  const box = document.getElementById('publicAccessCounter');
+  const value = document.getElementById('publicAccessValue');
+  async function refresh(){
+    try {
+      const res = await fetch(url,{credentials:'omit',redirect:'follow'});
+      if(!res.ok) return;
+      const data = await res.json();
+      if(!Number.isSafeInteger(data.totalViews)||data.totalViews<0) return;
+      value.textContent = data.totalViews.toLocaleString('ja-JP');
+      box.hidden = false;
+    } catch(e) { /* 計測値が取得できなくてもゲームは通常どおり動作 */ }
+  }
+  refresh();
+  setInterval(refresh,3600000);
+})();
 </script>
 </body>
 </html>
