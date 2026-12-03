@@ -124,6 +124,8 @@
 .prompt{display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}.prompt strong{font-size:clamp(15px,2.5vw,22px)}.rank-inline{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--ink)}.rank-inline select{font:inherit;font-size:12px;font-weight:700;max-width:138px;min-width:88px;border:1px solid #83958a;border-radius:8px;background:#fff;color:#17332b;padding:6px 8px;cursor:pointer}.rank-inline select:focus-visible{outline:3px solid #d6aa4e;outline-offset:2px}.rank-inline select[data-unset="true"]{border-color:#b68a30;box-shadow:0 0 0 1px #d6aa4e;background:#fff8e3}.rank-panel{background:transparent;border:0;padding:0 4px;margin:0 0 8px;gap:0}.rank-panel small{color:var(--ink);opacity:.85}.rank-panel small label{display:inline-block;white-space:nowrap;margin-left:6px}.rank-panel input{vertical-align:middle;margin:0 2px 0 0}@media(max-width:860px){.action-row{grid-template-columns:minmax(0,1fr) auto;row-gap:7px}.timer-stats{grid-column:1;grid-row:1}.action-buttons{grid-column:2;grid-row:1}.action-row .prompt{grid-column:1/-1;grid-row:2}}@media(max-width:520px){.prompt{gap:7px}.prompt strong{font-size:clamp(13px,4vw,18px)}.rank-inline{font-size:10px;gap:3px}.rank-inline select{font-size:11px;max-width:115px;padding:5px 4px;min-width:0}.rank-panel small{font-size:10px}}@media(max-width:340px){.rank-inline label{font-size:9px}.prompt{gap:4px}}
 
 .rank-results{margin:14px 0 4px;padding:12px 0 0;border-top:1px solid var(--line);font-size:13px}.rank-results[hidden],.result.waiting .rank-results{display:none}.rank-results h3{font-size:15px;margin:0 0 6px;color:var(--ink)}.rank-results p{font-size:12px;margin:5px 0}.rank-results table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.rank-results th,.rank-results td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right}.rank-results th:first-child,.rank-results td:first-child{text-align:left}.rank-results td small{font-size:10px;opacity:.8;white-space:nowrap}.rank-results .rank-note{opacity:.8;font-size:11px}.rank-results details{margin:8px 0}.rank-results summary{cursor:pointer;font-weight:700}.rank-results summary:focus-visible{outline:2px solid currentColor}
+
+.prompt{flex-wrap:wrap;white-space:normal}.rank-inline{white-space:nowrap}.dual-rank-table td small{display:block}.dual-rank-table tr>*:nth-child(4){border-left:1px solid var(--line);text-align:left}.dual-rank-table thead tr:first-child th{text-align:center}.dual-rank-table thead tr:first-child th+th{border-left:1px solid var(--line)}@media(max-width:520px){.prompt strong{flex-basis:100%;text-align:center}.dual-rank-table{font-size:10px}.dual-rank-table th,.dual-rank-table td{padding:4px 2px}.dual-rank-table td small{font-size:9px}}
 </style>
 </head>
 <body>
@@ -142,7 +144,7 @@
   </div>
   <main id="game">
     <div class="progress"><i id="bar"></i></div>
-    <div class="action-row"><div class="timer-stats"><button class="timer-btn" id="timerBtn">00:00</button><div class="problem-stats"><span id="counter">問題1</span><span class="correct-count">○<span id="correctCount">0</span></span><span class="wrong-count">×<span id="wrongCount">0</span></span></div></div><div class="prompt"><strong>あなたなら何を切る？</strong><div class="rank-inline"><label for="statsRank">雀魂段位（任意）</label><select id="statsRank"><option value="unreported">段位を選択</option><optgroup label="雀魂"><option value="雀魂・初心">初心</option><option value="雀魂・雀士">雀士</option><option value="雀魂・雀傑">雀傑</option><option value="雀魂・雀豪">雀豪</option><option value="雀魂・雀聖">雀聖</option><option value="雀魂・魂天">魂天</option></optgroup></select></div></div><div class="action-buttons"><button class="top-restart-btn" id="topRestartBtn">最初から</button><button class="end-btn" id="endBtn">ここで終了</button></div></div>
+    <div class="action-row"><div class="timer-stats"><button class="timer-btn" id="timerBtn">00:00</button><div class="problem-stats"><span id="counter">問題1</span><span class="correct-count">○<span id="correctCount">0</span></span><span class="wrong-count">×<span id="wrongCount">0</span></span></div></div><div class="prompt"><strong>あなたなら何を切る？</strong><div class="rank-inline"><label for="statsRank">雀魂</label><select id="statsRank"><option value="unreported">段位を選択</option><optgroup label="雀魂"><option value="雀魂・初心">初心</option><option value="雀魂・雀士">雀士</option><option value="雀魂・雀傑">雀傑</option><option value="雀魂・雀豪">雀豪</option><option value="雀魂・雀聖">雀聖</option><option value="雀魂・魂天">魂天</option></optgroup><option value="declined">回答しない</option></select></div><div class="rank-inline"><label for="statsTenhou">天鳳</label><select id="statsTenhou"><option value="unreported">段位を選択</option><option value="天鳳・新人〜5級">新人〜5級</option><option value="天鳳・4〜1級">4〜1級</option><option value="天鳳・初〜二段">初〜二段</option><option value="天鳳・三〜四段">三〜四段</option><option value="天鳳・五〜六段">五〜六段</option><option value="天鳳・七段以上">七段以上</option><option value="declined">回答しない</option></select></div></div><div class="action-buttons"><button class="top-restart-btn" id="topRestartBtn">最初から</button><button class="end-btn" id="endBtn">ここで終了</button></div></div>
     
     
     <div id="context" class="context"></div><div class="hand" id="hand" aria-label="手牌"></div>
@@ -201,12 +203,15 @@ function show(){resetRankResults();if(i>=order.length)return finish();locked=fal
 // First-ever and first daily answer, per question number, in JST.
 const STATS_VERSION='test_1';
 const ANSWER_STATS_KEY='nanikiru-sheet-answer-v1:'+STATS_VERSION;
-let statsRank,statsOptOut;
+let statsRank,statsTenhou,statsOptOut;
+let savedTenhou="unreported";try{savedTenhou=localStorage.getItem("nanikiru-stats-tenhou")||"unreported"}catch(e){}
 let savedStatsRank='unreported',savedStatsOptOut=false;
 try{savedStatsRank=localStorage.getItem('nanikiru-stats-rank')||'unreported';savedStatsOptOut=localStorage.getItem('nanikiru-stats-optout')==='1'}catch(e){}
 function initAnswerStats(){
-  statsRank=document.getElementById('statsRank');statsOptOut=document.getElementById('statsOptOut');
-  if(!statsRank||!statsOptOut)return;
+  statsRank=document.getElementById('statsRank');statsTenhou=document.getElementById('statsTenhou');statsOptOut=document.getElementById('statsOptOut');
+  if(!statsRank||!statsTenhou||!statsOptOut)return;
+  statsTenhou.value=[...statsTenhou.options].some(o=>o.value===savedTenhou)?savedTenhou:"unreported";
+  statsTenhou.dataset.unset=String(statsTenhou.value==="unreported");statsTenhou.onchange=()=>{savedTenhou=statsTenhou.value;statsTenhou.dataset.unset=String(savedTenhou==="unreported");try{localStorage.setItem("nanikiru-stats-tenhou",savedTenhou)}catch(e){}};
   statsRank.value=[...statsRank.options].some(o=>o.value===savedStatsRank)?savedStatsRank:'unreported';
   statsOptOut.checked=savedStatsOptOut;
   function updateRankStyle(){statsRank.dataset.unset=String(statsRank.value==='unreported')}
@@ -224,7 +229,7 @@ function recordAnswerStats(q,choice,ok){
   if(statsOptOut.checked){stored[key]={seen:true,day};localStorage.setItem(ANSWER_STATS_KEY,JSON.stringify(stored));return;}
   let id=localStorage.getItem('nanikiru-sheet-id');if(!id){id=crypto.randomUUID();localStorage.setItem('nanikiru-sheet-id',id);}
   const rank=statsRank.value==='unreported'?'未回答':statsRank.value;
-  const payload={version:STATS_VERSION,q:key,id,rank,choice,ok:ok?'1':'0',first:prior.seen?'0':'1',day};
+  const payload={version:STATS_VERSION,q:key,id,rank,tenhou:statsTenhou.value==='unreported'?'未回答':statsTenhou.value,choice,ok:ok?'1':'0',first:prior.seen?'0':'1',day};
   const send=()=>fetch(RANK_PUBLIC_URL,{method:'POST',mode:'no-cors',credentials:'omit',body:new URLSearchParams(payload)});
   // A repeated request is safe: the server deduplicates by browser, question and JST day.
   const promise=send().catch(()=>send()).then(()=>true).catch(()=>false);
@@ -237,6 +242,7 @@ function recordAnswerStats(q,choice,ok){
 
 
 const RANK_PUBLIC_URL='https://script.google.com/macros/s/AKfycbzzSVRpky_GipED_iauoM3Z24HVmHpK9tuU8Flv8EtjMIBq0PDkqDwpisssNRyaDxKq/exec';
+const TENHOU_ORDER=["天鳳・新人〜5級", "天鳳・4〜1級", "天鳳・初〜二段", "天鳳・三〜四段", "天鳳・五〜六段", "天鳳・七段以上"];
 const RANK_ORDER=['雀魂・初心','雀魂・雀士','雀魂・雀傑','雀魂・雀豪','雀魂・雀聖','雀魂・魂天'];
 let rankSnapshot=null,rankRequest=null,rankRequestTime=0,rankVisibleQuestion=null;
 function resetRankResults(){rankVisibleQuestion=null;const el=$('rankResults');if(el){el.hidden=true;el.replaceChildren()}}
@@ -261,12 +267,11 @@ function renderRankResults(q,target='rankResults'){
    if(target==='rankResults'&&(rankVisibleQuestion!==q||!locked))return;
    msg.remove();
    const rows=data?.questions?.['q_'+String(q.id)]||{};
-   const valid=RANK_ORDER.filter(r=>Array.isArray(rows[r])&&Number.isSafeInteger(rows[r][0])&&rows[r][0]>=0&&Number.isSafeInteger(rows[r][1])&&rows[r][1]>=0&&rows[r][1]<=rows[r][0]);
-   if(!valid.length){msg.textContent=data?'回答データはまだありません。':'段位別データは現在取得できません。';el.append(msg);return}
-   const groups=[['雀魂',valid]];
-   for(const [name,ranks] of groups){if(!ranks.length)continue;const details=document.createElement('details');details.open=true;const summary=document.createElement('summary');summary.textContent=name;details.append(summary);const table=document.createElement('table');const head=document.createElement('tr');for(const text of ['段位','初回','累計']){const th=document.createElement('th');th.textContent=text;th.scope='col';head.append(th)}const thead=document.createElement('thead');thead.append(head);table.append(thead);const body=document.createElement('tbody');
-     for(const r of ranks){const [n,c,d,k]=rows[r];const tr=document.createElement('tr');const label=document.createElement('td');label.textContent=r.split('・').pop();tr.append(label);for(const [total,correct] of [[n,c],[d,k]]){const td=document.createElement('td');if(Number.isSafeInteger(total)&&total>=1&&Number.isSafeInteger(correct)&&correct>=0&&correct<=total){td.textContent=(100*correct/total).toFixed(1)+'% ';const small=document.createElement('small');small.textContent='('+total.toLocaleString('ja-JP')+'件)';td.append(small)}else td.textContent='—';tr.append(td)}body.append(tr)}table.append(body);details.append(table);el.append(details)}
-   const note=document.createElement('p');note.className='rank-note';note.textContent='初回・累計ともに1件以上の集計値を表示。累計は1日1回の回答（初回を含む）。自己申告段位・ブラウザ単位の集計です。';el.append(note);
+   const valid=r=>Array.isArray(rows[r])&&rows[r].length===4&&rows[r].every(Number.isSafeInteger)&&rows[r][0]>=0&&rows[r][1]>=0&&rows[r][1]<=rows[r][0]&&rows[r][2]>=0&&rows[r][3]>=0&&rows[r][3]<=rows[r][2];
+   if(!data){msg.textContent='段位別データは現在取得できません。';el.append(msg);return}
+   const table=document.createElement('table');table.className='dual-rank-table';const head=document.createElement('thead');const groups=document.createElement('tr');for(const name of ['雀魂','天鳳']){const th=document.createElement('th');th.colSpan=3;th.textContent=name;groups.append(th)}head.append(groups);const header=document.createElement('tr');for(const name of ['段位','初回','累計','段位','初回','累計']){const th=document.createElement('th');th.textContent=name;header.append(th)}head.append(header);table.append(head);const body=document.createElement('tbody');
+   for(let i=0;i<RANK_ORDER.length;i++){const tr=document.createElement('tr');for(const r of [RANK_ORDER[i],TENHOU_ORDER[i]]){const label=document.createElement('td');label.textContent=r.split('・').pop();tr.append(label);const [n,c,d,k]=valid(r)?rows[r]:[0,0,0,0];for(const [total,correct] of [[n,c],[d,k]]){const td=document.createElement('td');if(total>=1){td.textContent=(100*correct/total).toFixed(1)+'%';const small=document.createElement('small');small.textContent='('+total.toLocaleString('ja-JP')+'件)';td.append(small)}else td.textContent='—';tr.append(td)}}body.append(tr)}table.append(body);el.append(table);
+   const note=document.createElement('p');note.className='rank-note';note.textContent='初回・累計ともに1件以上の集計値を表示。累計は1日1回の回答（初回を含む）。自己申告段位・ブラウザ単位。雀魂と天鳳は独立集計です。横並びは便宜上の区分です。';el.append(note);
  });
 }
 
