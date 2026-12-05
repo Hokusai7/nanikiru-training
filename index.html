@@ -187,7 +187,7 @@
 </head>
 <body>
 <div class="app">
-  <div class="game-version">Ver.89</div>
+  <div class="game-version">Ver.90</div>
   <div class="access-counter" id="publicAccessCounter" hidden><div class="access-label">累計アクセス</div><div class="access-tiles" id="publicAccessValue" aria-label="累計アクセス数"></div><small>（集計値）</small></div>
 <header><div><h1>何切るトレーニング</h1><div class="sub">実戦の牌姿から、切る牌を選ぼう</div></div><div class="score"><span id="score">0</span> 正解<small id="streak" aria-label="連続正解0"></small></div></header>
     
@@ -271,7 +271,7 @@ function start(questionSet=Q,retry=false,originWasFull100=false){clearInterval(t
 function show(){resetRankResults();if(i>=order.length)return finish();locked=false;currentHadWrong=false;currentWrongChoices=[];const q=order[i];q.judge=judge(q);$('counter').textContent=`問題${i+1}/${order.length}`;showContext($('context'),q);$('bar').style.width=`${i/order.length*100}%`;$('result').className='result';$('hand').innerHTML='';$('handScroll').scrollLeft=0;q.h.split(' ').forEach(c=>{const b=document.createElement('button');b.className='tile';b.dataset.code=c;setTileFace(b,c);b.title=nm(c);b.setAttribute('aria-label',nm(c));b.onclick=()=>pick(c,b);$('hand').appendChild(b)});stats();renderTimer()}
 
 // First-ever and first daily answer, per question number, in JST.
-const STATS_VERSION="test_1";
+const STATS_VERSION="release_1";
 const ANSWER_STATS_KEY='nanikiru-sheet-answer-v1:'+STATS_VERSION;
 let statsRank,statsTenhou,statsOptOut;
 let savedTenhou="unreported";try{savedTenhou=localStorage.getItem("nanikiru-stats-tenhou")||"unreported"}catch(e){}
