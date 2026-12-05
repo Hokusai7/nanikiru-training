@@ -181,10 +181,13 @@
 @media(max-width:520px){.hand-zoom-bar{gap:4px;margin:1px auto;font-size:10px}.hand-zoom-bar button{min-height:34px;padding:4px 8px}.hand-zoom-bar output{min-width:36px}}
 @media(orientation:landscape) and (max-width:950px) and (max-height:560px){.hand-scroll{max-width:100%}.hand-zoom-bar{margin:1px auto}.hand-zoom-bar button{min-height:30px}}
 
+
+.app{position:relative}.game-version{position:absolute;top:3px;right:10px;font-size:10px;line-height:12px;font-weight:400;color:#788079;pointer-events:none;z-index:2}
 </style>
 </head>
 <body>
 <div class="app">
+  <div class="game-version">Ver.89</div>
   <div class="access-counter" id="publicAccessCounter" hidden><div class="access-label">累計アクセス</div><div class="access-tiles" id="publicAccessValue" aria-label="累計アクセス数"></div><small>（集計値）</small></div>
 <header><div><h1>何切るトレーニング</h1><div class="sub">実戦の牌姿から、切る牌を選ぼう</div></div><div class="score"><span id="score">0</span> 正解<small id="streak" aria-label="連続正解0"></small></div></header>
     
