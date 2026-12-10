@@ -173,18 +173,21 @@
 @media(orientation:landscape) and (max-width:950px) and (max-height:560px){.hand{max-width:100%;min-height:0;padding:2px 0 8px;gap:2px}.result{padding:7px 10px}.result .result-top .next{padding:8px 16px}}
 
 
-/* Hand zoom: one slider, two prominent shortcuts. */
+/* Hand zoom: one slider, one prominent shortcut. */
 .hand-zoom-bar{display:flex;align-items:center;justify-content:center;gap:6px;margin:3px auto 2px;max-width:520px;color:var(--ink);font-size:11px;white-space:nowrap}
 .hand-zoom-bar label{font-weight:700}.hand-zoom-bar input{flex:1;min-width:35px;max-width:190px;accent-color:#388c69;margin:0;height:30px;cursor:pointer}.hand-zoom-bar output{min-width:39px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
 .hand-zoom-bar button{font:inherit;font-size:13px;font-weight:900;min-height:32px;padding:4px 10px;border:1px solid #a58949;border-radius:7px;background:#fff1c9;color:#17332b;cursor:pointer;touch-action:manipulation}.hand-zoom-bar button[aria-pressed=true]{background:#24694e;color:#fff;border-color:#24694e}.hand-zoom-bar button:focus-visible,.hand-zoom-bar input:focus-visible{outline:2px solid #d6aa4e;outline-offset:2px}
-.hand-scroll{width:100%;max-width:848px;margin:0 auto;min-width:0}.hand-scroll[data-enlarged=true]{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding:9px 3px 3px;scrollbar-width:thin}.hand-scroll[data-enlarged=true] .hand{width:calc(100% * var(--hand-zoom,1));max-width:none;margin:0;min-height:0;grid-template-columns:repeat(13,minmax(0,1fr)) clamp(2px,1vw,8px) minmax(0,1fr)}
+.hand-scroll{width:100%;max-width:848px;margin:0 auto;min-width:0}.hand-scroll[data-enlarged=true]{padding:9px 3px 3px;overflow:visible}.hand-scroll[data-enlarged=true] .hand{width:100%;max-width:none;margin:0;min-height:0;grid-template-columns:repeat(7,minmax(0,min(calc((100% - 14 * var(--zoom-gap) - 10px) / 14 * var(--hand-zoom,1)),calc((100% - 6 * var(--zoom-gap) - 4px) / 7))));gap:var(--zoom-gap);row-gap:8px;--zoom-gap:clamp(2px,.65vw,6px)}.hand-scroll[data-enlarged=true] .hand>*:last-child{grid-column:7; margin-left:4px}@media(max-width:520px){.hand-scroll[data-enlarged=true] .hand{--zoom-gap:2px}}
 @media(max-width:520px){.hand-zoom-bar{gap:4px;margin:1px auto;font-size:10px}.hand-zoom-bar button{min-height:34px;padding:4px 8px}.hand-zoom-bar output{min-width:36px}}
 @media(orientation:landscape) and (max-width:950px) and (max-height:560px){.hand-scroll{max-width:100%}.hand-zoom-bar{margin:1px auto}.hand-zoom-bar button{min-height:30px}}
 
+
+.app{position:relative}.game-version{position:absolute;top:3px;right:10px;font-size:10px;line-height:12px;font-weight:400;color:#788079;pointer-events:none;z-index:2}
 </style>
 </head>
 <body>
 <div class="app">
+  <div class="game-version">Ver.100</div>
   <div class="access-counter" id="publicAccessCounter" hidden><div class="access-label">累計アクセス</div><div class="access-tiles" id="publicAccessValue" aria-label="累計アクセス数"></div><small>（集計値）</small></div>
 <header><div><h1>何切るトレーニング</h1><div class="sub">実戦の牌姿から、切る牌を選ぼう</div></div><div class="score"><span id="score">0</span> 正解<small id="streak" aria-label="連続正解0"></small></div></header>
     
@@ -198,21 +201,22 @@
   </div>
   </div>
   <main id="game">
+    <div class="hand-zoom-bar"><label for="handZoom">牌拡大</label><input id="handZoom" type="range" min="100" max="200" step="5" value="100" aria-label="牌の拡大率"><output id="handZoomValue" for="handZoom">100%</output><button type="button" id="handZoom150" aria-pressed="false">1.5倍</button></div>
     <div class="progress"><i id="bar"></i></div>
     <div class="action-row"><div class="timer-stats"><button class="timer-btn" id="timerBtn">00:00</button><div class="problem-stats"><span id="counter">問題1</span><span class="correct-count">○<span id="correctCount">0</span></span><span class="wrong-count">×<span id="wrongCount">0</span></span></div></div><div class="prompt"><strong>あなたなら何を切る？</strong><div class="rank-inline"><label for="statsRank">雀魂</label><select id="statsRank"><option value="unreported">段位を選択</option><optgroup label="雀魂"><option value="雀魂・初心">初心</option><option value="雀魂・雀士">雀士</option><option value="雀魂・雀傑">雀傑</option><option value="雀魂・雀豪">雀豪</option><option value="雀魂・雀聖">雀聖</option><option value="雀魂・魂天">魂天</option></optgroup><option value="declined">段位なし・回答しない</option></select></div><div class="rank-inline"><label for="statsTenhou">天鳳</label><select id="statsTenhou"><option value="unreported">段位を選択</option><option value="天鳳・新人〜5級">新人〜5級</option><option value="天鳳・4〜1級">4〜1級</option><option value="天鳳・初〜二段">初〜二段</option><option value="天鳳・三〜四段">三〜四段</option><option value="天鳳・五〜六段">五〜六段</option><option value="天鳳・七段以上">七段以上</option><option value="declined">段位なし・回答しない</option></select></div></div><div class="action-buttons"><button class="top-restart-btn" id="topRestartBtn">最初から</button><button class="end-btn" id="endBtn">ここで終了</button></div></div>
     
     
-    <div id="context" class="context"></div><div class="hand-zoom-bar"><label for="handZoom">牌拡大</label><input id="handZoom" type="range" min="100" max="200" step="5" value="100" aria-label="牌の拡大率"><output id="handZoomValue" for="handZoom">100%</output><button type="button" id="handZoom150" aria-pressed="false">1.5倍</button><button type="button" id="handZoom200" aria-pressed="false">2倍</button></div><div class="hand-scroll" id="handScroll"><div class="hand" id="hand" aria-label="手牌"></div></div>
+    <div id="context" class="context"></div><div class="hand-scroll" id="handScroll"><div class="hand" id="hand" aria-label="手牌"></div></div>
     <section class="result" id="result" aria-live="polite"><div class="result-top"><h2 id="resultTitle"></h2><button class="next" id="next">次の問題へ</button></div><p class="answer" id="answer"></p><p id="reason"></p><div id="rankResults" class="rank-results" hidden></div></section>
     <p class="image-credit">牌画像：<a href="https://bangbang.info/download.html" target="_blank" rel="noopener noreferrer">バンバン 麻雀牌フリー素材</a></p>
     <div class="rank-panel"><small>段位・選択牌・正誤をブラウザ識別IDとともに統計用に記録します。各問題の初回回答と、1日1回の回答を記録します（日本時間）。<label><input type="checkbox" id="statsOptOut"> 回答統計に参加しない</label></small></div>
-    <div class="rule"><details class="rules-details" open><summary>ルール</summary><div class="rules-body">手牌から切りたい牌を1枚選択してください。同じ種類の牌はどれを選んでも同じ判定です（赤5と通常5は区別します）。回答後に正解と簡易解説を表示します。<br><br><b>牌の略称（解説内の表記）</b><br>m：萬子（マンズ）、p：筒子（ピンズ）、s：索子（ソーズ）<br>例：5m＝5萬、5p＝5筒、5s＝5索。0m・0p・0sは赤5萬・赤5筒・赤5索を表します。</div></details></div></main>
+    <div class="rule"><details class="rules-details" open><summary>ルール</summary><div class="rules-body">手牌から切りたい牌を1枚選択してください。同じ種類の牌はどれを選んでも同じ判定です（赤5と通常5は区別します）。回答後に正解と簡易解説を表示します。<br><br><b>牌の略称（解説内の表記）</b><br>m：萬子（マンズ）、p：筒子（ピンズ）、s：索子（ソーズ）<br>例：5m＝5萬、5p＝5筒、5s＝5索。0m・0p・0sは赤5萬・赤5筒・赤5索を表します。<div style="font-size:0.8em;line-height:1.6;margin-top:12px">※正解基準として、原則としてNAGA全7タイプの大多数が支持する打牌を採用しています。また、打牌選択に影響し得る捨て牌については、局面編集で変更し、正解が変わらないことを確認しています。</div></div></details></div></main>
   <dialog id="reviewDialog">
     <div class="review-head"><button class="review-nav" id="reviewPrev" aria-label="前の問題">◀</button><div><h2 id="reviewTitle">問題の解説</h2></div><button class="review-nav" id="reviewNext" aria-label="次の問題">▶</button></div>
     <div class="review-hand" id="reviewHand" aria-label="解説する問題の手牌"></div>
     <div class="context" id="reviewContext"></div><p class="dialog-answer" id="reviewAnswer"></p><p id="reviewReason"></p><div id="reviewRankResults" class="rank-results" hidden></div><button class="close-dialog" id="closeReview">閉じる</button>
   </dialog>
-  <dialog id="summaryDialog"><h2 class="summary-title">ここまでの結果</h2><p class="summary-stats" id="summaryStats"></p><div class="summary-list" id="summaryList"></div><div class="summary-actions"><button class="retry-wrong-btn" id="retryWrongBtn" hidden>間違えた問題をやり直す</button><button class="start-over-btn" id="startOverBtn">最初から始める</button><button class="resume-btn" id="resumeBtn">続きから始める</button></div></dialog>
+  <dialog id="summaryDialog"><h2 class="summary-title">ここまでの結果</h2><p class="summary-stats" id="summaryStats"></p><div class="summary-list" id="summaryList"></div><div class="summary-actions"><button class="retry-wrong-btn" id="retryWrongBtn" hidden>間違えた問題をやり直す</button><button class="start-over-btn" id="startOverBtn">最初から始める</button><button class="resume-btn" id="resumeBtn">続きから始める</button><button class="start-over-btn" onclick="changeQuestionMode()">出題方法を変更</button></div></dialog>
 </div>
 <div class="celebration" id="celebration" aria-hidden="true"></div>
 <script>
@@ -234,6 +238,10 @@ let elapsedMs=0,timerStartedAt=0,timerRunning=false,timerHasStarted=false,timerL
 let celebrationTimer=null;
 const $=x=>document.getElementById(x);
 const initialGameHtml=$('game').innerHTML;
+let randomMode=false;
+function fullQuestionOrder(random){const list=[...Q];if(random){for(let j=list.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[list[j],list[k]]=[list[k],list[j]];}}return list;}
+function chooseQuestionMode(){const d=document.createElement('dialog');d.id='questionModeDialog';d.setAttribute('aria-label','出題方法');d.innerHTML='<h2 style="text-align:center;margin:0 0 16px">出題方法を選択</h2><div style="display:grid;gap:10px"><button class="resume-btn" data-mode="normal">通常出題（問題順）</button><button class="start-over-btn" data-mode="random">ランダム出題</button></div>';document.body.append(d);d.addEventListener('cancel',e=>e.preventDefault());d.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{randomMode=b.dataset.mode==='random';d.close();d.remove();start(fullQuestionOrder(randomMode),false,false);});d.showModal();}
+function changeQuestionMode(){if($('summaryDialog').open)$('summaryDialog').close();if($('reviewDialog').open)$('reviewDialog').close();pauseTimer();$('game').innerHTML=initialGameHtml;chooseQuestionMode();}
 function elapsed(){return elapsedMs+(timerRunning?Date.now()-timerStartedAt:0)}
 function timeText(ms){const sec=Math.floor(ms/1000),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`}
 function renderTimer(){const b=$('timerBtn');if(!b)return;b.textContent=timerRunning?timeText(elapsed()):timerHasStarted?`▶ ${timeText(elapsed())}`:timeText(elapsed());b.classList.toggle('paused',timerHasStarted&&!timerRunning);$('game')?.classList.toggle('game-paused',timerHasStarted&&!timerRunning)}
@@ -245,8 +253,8 @@ let handZoomPercent=100;
 try{const v=Number(localStorage.getItem('nanikiru-hand-zoom'));if(v>=100&&v<=200)handZoomPercent=Math.round(v/5)*5}catch(e){}
 function initHandZoom(){
  const range=$('handZoom'),wrap=$('handScroll');if(!range||!wrap)return;
- function apply(value){const oldMax=wrap.scrollWidth-wrap.clientWidth;const pos=oldMax>0?wrap.scrollLeft/oldMax:0;handZoomPercent=Math.max(100,Math.min(200,Math.round(Number(value)/5)*5));range.value=String(handZoomPercent);$('handZoomValue').textContent=handZoomPercent+'%';wrap.style.setProperty('--hand-zoom',String(handZoomPercent/100));wrap.dataset.enlarged=String(handZoomPercent>100);$('handZoom150').setAttribute('aria-pressed',String(handZoomPercent===150));$('handZoom200').setAttribute('aria-pressed',String(handZoomPercent===200));wrap.scrollLeft=pos*Math.max(0,wrap.scrollWidth-wrap.clientWidth);try{localStorage.setItem('nanikiru-hand-zoom',String(handZoomPercent))}catch(e){}}
- range.oninput=()=>apply(range.value);$('handZoom150').onclick=()=>apply(150);$('handZoom200').onclick=()=>apply(200);apply(handZoomPercent);
+ function apply(value){const oldMax=wrap.scrollWidth-wrap.clientWidth;const pos=oldMax>0?wrap.scrollLeft/oldMax:0;handZoomPercent=Math.max(100,Math.min(200,Math.round(Number(value)/5)*5));range.value=String(handZoomPercent);$('handZoomValue').textContent=handZoomPercent+'%';wrap.style.setProperty('--hand-zoom',String(handZoomPercent/100));wrap.dataset.enlarged=String(handZoomPercent>100);$('handZoom150').setAttribute('aria-pressed',String(handZoomPercent===150));wrap.scrollLeft=pos*Math.max(0,wrap.scrollWidth-wrap.clientWidth);try{localStorage.setItem('nanikiru-hand-zoom',String(handZoomPercent))}catch(e){}}
+ range.oninput=()=>apply(range.value);$('handZoom150').onclick=()=>apply(150);apply(handZoomPercent);
 }
 function bindGameControls(){initHandZoom();$('timerBtn').onclick=toggleTimer;$('topRestartBtn').onclick=restartAllQuestions;$('endBtn').onclick=openSummary;$('resumeBtn').onclick=resumeFromSummary;$('retryWrongBtn').onclick=retryWrongQuestions;$('startOverBtn').onclick=restartAllQuestions;$('reviewPrev').onclick=()=>moveReview(-1);$('reviewNext').onclick=()=>moveReview(1);$('closeReview').onclick=()=>$('reviewDialog').close()}
 function updateStreakTheme(){document.body.classList.remove(...Array.from({length:10},(_,n)=>`streak-bg-${n+1}`))}
@@ -368,10 +376,10 @@ function openSummary(){pauseTimer();renderSummary();$('resumeBtn').textContent=i
 function resumeFromSummary(){$('summaryDialog').close();resumeTimer()}
 function wrongQuestionsForRetry(){return reviewHistory.filter(x=>!x.firstTry).map(x=>x.q)}
 function retryWrongQuestions(){const retryQuestions=wrongQuestionsForRetry();if(!retryQuestions.length)return;const originWasFull100=isRetryRound?retryOriginWasFull100:order.length===Q.length&&reviewHistory.length===Q.length;if($('summaryDialog').open)$('summaryDialog').close();if($('reviewDialog').open)$('reviewDialog').close();$('game').innerHTML=initialGameHtml;start(retryQuestions,true,originWasFull100)}
-function restartAllQuestions(){if($('summaryDialog').open)$('summaryDialog').close();if($('reviewDialog').open)$('reviewDialog').close();$('game').innerHTML=initialGameHtml;start(Q,false,false)}
-function resultPostText(){const url='https://hokusai7.github.io/nanikiru-training/';return `${PAGE_TITLE}${isRetryRound?'（復習）':''}に挑戦！🀄\n${order.length}問中${score}問正解（${Math.round(score/order.length*100)}%）\nタイム ${timeText(elapsed())}\n${url}\n#何切るトレ`}
+function restartAllQuestions(){if($('summaryDialog').open)$('summaryDialog').close();if($('reviewDialog').open)$('reviewDialog').close();$('game').innerHTML=initialGameHtml;start(fullQuestionOrder(randomMode),false,false)}
+function resultPostText(){const url='https://hokusai7.github.io/nanikiru-training/';return `${PAGE_TITLE}${isRetryRound?'（復習）':''}に挑戦！🀄\n${order.length}問中${score}問正解（${Math.round(score/order.length*100)}%）\nタイム ${timeText(elapsed())}\n${url}\n#何切るトレ #麻雀 #何切る`}
 function shareResultToX(){window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(resultPostText())}`,'_blank','noopener,noreferrer')}
-function finish(){pauseTimer();clearInterval(timerLoop);const finalTime=timeText(elapsed()),guide=$('game').querySelector('.image-credit').outerHTML+$('game').querySelector('.rule').outerHTML,hasWrong=reviewHistory.some(x=>!x.firstTry),canShare=true;$('bar').style.width='100%';$('game').classList.remove('game-paused');$('game').innerHTML=`<div class="finish"><div>全${order.length}問終了</div><div class="big">${score} / ${order.length}</div><p>正答率 ${Math.round(score/order.length*100)}%　経過時間 ${finalTime}</p><p>${score===order.length?'全問正解！':score>=order.length*.7?'かなり身についています。もう一度挑戦して定着させよう。':'解説を確認して、もう一度挑戦してみよう。'}</p>${canShare?'<button class="share-x-btn" onclick="shareResultToX()">Xで結果をポスト</button>':''}${reviewHistory.length?'<button class="review-btn" onclick="openSummary()">全問題の正誤と解説を見る</button>':''}${hasWrong?'<button class="retry-wrong-btn" onclick="retryWrongQuestions()">間違えた問題をやり直す</button>':''}<br><br><button class="restart" onclick="restartAllQuestions()">もう一度挑戦</button></div>${guide}`;if(NOTE){let a=document.createElement("a");a.className="note-link";a.href=NOTE;a.target="_blank";a.rel="noopener noreferrer";a.textContent="noteで詳しい解説を読む";$("game").querySelector(".finish").append(a)}}
+function finish(){pauseTimer();clearInterval(timerLoop);const finalTime=timeText(elapsed()),guide=$('game').querySelector('.image-credit').outerHTML+$('game').querySelector('.rule').outerHTML,hasWrong=reviewHistory.some(x=>!x.firstTry),canShare=true;$('bar').style.width='100%';$('game').classList.remove('game-paused');$('game').innerHTML=`<div class="finish"><div>全${order.length}問終了</div><div class="big">${score} / ${order.length}</div><p>正答率 ${Math.round(score/order.length*100)}%　経過時間 ${finalTime}</p><p>${score===order.length?'全問正解！':score>=order.length*.7?'かなり身についています。もう一度挑戦して定着させよう。':'解説を確認して、もう一度挑戦してみよう。'}</p>${canShare?'<button class="share-x-btn" onclick="shareResultToX()">Xで結果をポスト</button>':''}${reviewHistory.length?'<button class="review-btn" onclick="openSummary()">全問題の正誤と解説を見る</button>':''}${hasWrong?'<button class="retry-wrong-btn" onclick="retryWrongQuestions()">間違えた問題をやり直す</button>':''}<br><br><button class="restart" onclick="restartAllQuestions()">もう一度挑戦</button> <button class="restart" onclick="changeQuestionMode()">出題方法を変更</button></div>${guide}`;if(NOTE){let a=document.createElement("a");a.className="note-link";a.href=NOTE;a.target="_blank";a.rel="noopener noreferrer";a.textContent="noteで詳しい解説を読む";$("game").querySelector(".finish").append(a)}}
 // 背景選択はゲームの再開・リスタート後も保持する。
 (function initBackgroundThemes(){
   const options={inside:['cream','white','blue','pink','gray','black'],outside:['forest','white','blue','pink','black']};
@@ -385,7 +393,7 @@ function finish(){pauseTimer();clearInterval(timerLoop);const finalTime=timeText
 (function initAutoNext(){const box=$('autoNextCorrect');try{box.checked=localStorage.getItem('nanikiru-auto-next-correct')==='1'}catch(e){}box.addEventListener('change',()=>{try{localStorage.setItem('nanikiru-auto-next-correct',box.checked?'1':'0')}catch(e){}})})();
 (function initShowWrongAnswer(){const box=$('showWrongAnswer');try{box.checked=localStorage.getItem('nanikiru-show-wrong-answer')==='1'}catch(e){}box.addEventListener('change',()=>{try{localStorage.setItem('nanikiru-show-wrong-answer',box.checked?'1':'0')}catch(e){}})})();
 (function initRedIdent(){const box=$('redIdent');try{box.checked=localStorage.getItem('nanikiru-red-ident')==='1'}catch(e){}function update(){document.body.classList.toggle('red-ident-on',box.checked)}update();box.addEventListener('change',()=>{update();try{localStorage.setItem('nanikiru-red-ident',box.checked?'1':'0')}catch(e){}})})();
-start();
+chooseQuestionMode();
 prefetchRanks();
 </script>
 <script>
